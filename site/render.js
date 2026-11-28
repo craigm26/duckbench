@@ -205,13 +205,30 @@ export async function createRenderer(canvas, url) {
     resolved = true;
   }
 
+  // The last frame's camera, so a page can put a handle over a joint. CSS pixels, the same
+  // space a pointer event reports, so nothing outside has to know about the drawing buffer.
+  let lastW = 1, lastH = 1;
+  const tmp4 = new Float32Array(4), clip4 = new Float32Array(4);
+  const apply = (out, m, v) => {
+    for (let r = 0; r < 4; r++) out[r] = m[r]*v[0] + m[4+r]*v[1] + m[8+r]*v[2] + m[12+r]*v[3];
+    return out;
+  };
   return {
     gl,
     triangles: meta.nface,
     draws: meta.draws.length,
+    /** World point (MuJoCo, metres) -> {x, y, depth} in canvas CSS px, or null if behind. */
+    project(p) {
+      apply(tmp4, view, [p[0], p[1], p[2], 1]);
+      apply(clip4, proj, tmp4);
+      if (clip4[3] <= 1e-6) return null;
+      const nx = clip4[0] / clip4[3], ny = clip4[1] / clip4[3];
+      return { x: (nx * 0.5 + 0.5) * lastW, y: (0.5 - ny * 0.5) * lastH, depth: clip4[3] };
+    },
     render(data, opts) {
       resolve(opts.model);
       const w = canvas.clientWidth, h = canvas.clientHeight;
+      lastW = w; lastH = h;
       // Cap the drawing buffer by AREA, not by dpr alone. A stage that fills a
       // 2560-wide desktop is 2532x1271 CSS px; at dpr 2 that is 12.9 M fragments
       // a frame, and the physics is sharing the frame budget with it.

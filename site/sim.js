@@ -85,6 +85,11 @@ function applyStairs() {
 }
 
 async function tick() {
+  // POSING HOLDS THE WORLD STILL. While Studio's pose panel is open the duck is
+  // drawn in the pose being built, not simulated: servos at kp 0.55 cannot hold
+  // a pose against gravity (see the intent branch below), so a physical pose
+  // would be a duck falling over while somebody tries to aim a knee.
+  if (posing) { holdPose(); return; }
   // The steps are heavy bodies on frictionless slides: their position has to be
   // re-asserted every tick, velocity included, or they drift and then catapult.
   applyStairs();
@@ -190,6 +195,96 @@ async function tick() {
   for (let s = 0; s < DECIMATION; s++) mj.mj_step(model, data);
   ticks++;
 }
+
+// ── Studio: posing and motions, for studio.js ─────────────────────────────
+// The browser half of Microduck Studio's pose library. Everything here is in
+// the same absolute joint space as HOME and the shipped intent tracks, and the
+// same order as the 14 policy joints, so a pose kept here is the iPhone app's
+// `duck-pose/1` once the mouth is put back at its rest angle.
+let posing = null;        // { base: number[7], q: number[14] } while posing
+let duckJointIds = null;  // MuJoCo joint index per policy joint, for anchors
+
+function holdPose() {
+  const f = DUCK.freeQpos;
+  for (let i = 0; i < 7; i++) data.qpos[f + i] = posing.base[i];
+  for (let k = 0; k < 14; k++) { data.qpos[DUCK.qpos[k]] = posing.q[k]; data.ctrl[k] = posing.q[k]; }
+  for (let i = 0; i < data.qvel.length; i++) data.qvel[i] = 0;
+  mj.mj_forward(model, data);
+}
+
+/** 40 ticks of standing, with the frame loop's own stepping held off meanwhile. */
+async function settle() {
+  const was = switching;
+  switching = true;
+  try { for (let i = 0; i < 40; i++) await tick(); } finally { switching = was; }
+}
+
+function jointIds() {
+  if (duckJointIds) return duckJointIds;
+  duckJointIds = DUCK.qpos.map(adr => {
+    for (let j = 0; j < model.njnt; j++) if (model.jnt_qposadr[j] === adr) return j;
+    return -1;
+  });
+  return duckJointIds;
+}
+
+const studioApi = {
+  ready: false,
+  /** Policy joint names, in the order every pose array uses. */
+  names: () => C.jointNames.filter(n => n !== 'mouth'),
+  home: () => HOME.slice(),
+  ranges: () => ({
+    lo: C.rangeLo.filter((_, i) => C.jointNames[i] !== 'mouth'),
+    hi: C.rangeHi.filter((_, i) => C.jointNames[i] !== 'mouth'),
+  }),
+  allNames: () => C.jointNames.slice(),
+  allHome: () => C.homePose.slice(),
+  isPosing: () => posing !== null,
+  isBusy: () => busy() || posing !== null,
+  /** Stand the duck up, let it settle on the stand policy, then hold `q` (or home). */
+  async startPosing(q) {
+    posing = null;
+    reset();
+    await settle();
+    const f = DUCK.freeQpos;
+    const base = [];
+    for (let i = 0; i < 7; i++) base.push(data.qpos[f + i]);
+    posing = { base, q: (q || HOME).slice() };
+    holdPose();
+  },
+  setPose(q) { if (posing) { posing.q = q.slice(); holdPose(); } },
+  stopPosing() { if (!posing) return; posing = null; reset(); },
+  /** Screen position of each policy joint's anchor, for handles over the picture. */
+  anchors() {
+    if (!renderer || !renderer.project) return [];
+    const ids = jointIds();
+    return ids.map((j, k) => {
+      if (j < 0) return null;
+      const p = [data.xanchor[3*j], data.xanchor[3*j + 1], data.xanchor[3*j + 2]];
+      const at = renderer.project(p);
+      return at ? { k, ...at } : null;
+    });
+  },
+  /**
+   * Play keyframes [{t, pose[14]}] on the practice duck, riding the standing
+   * policy exactly as a shipped intent does: an offset on the policy, never a
+   * replacement. Returns false if the duck is busy.
+   */
+  async play(track, blend = 1) {
+    if (busy()) return false;
+    posing = null;
+    reset();
+    const s = await policyFor('BEST_alpha_stand.onnx');
+    await settle();
+    intent = { id: 'studio', track, blend, session: s || session, t0: ticks,
+               params: { approach: 0 }, tail: 0.8 };
+    paintKeys();
+    return true;
+  },
+  isPlaying: () => intent !== null && intent.id === 'studio',
+  status(text) { statusEl.textContent = text; },
+};
+window.__studio = studioApi;
 
 // ── drawing ───────────────────────────────────────────────────────────────
 function themeColour(name, fallback) {
@@ -1210,6 +1305,8 @@ async function loadVariant(name) {
     reset();
     statusEl.textContent = '';
     document.body.classList.add('ready');
+    studioApi.ready = true;
+    window.dispatchEvent(new Event('studio-ready'));
 
     // NB `stepping`, not `busy` — busy() is the input-lock predicate and a local
     // of that name shadowed it here.

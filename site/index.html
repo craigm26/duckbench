@@ -135,6 +135,28 @@
   .mini{cursor:pointer}
   .mini:hover{border-color:var(--duck);color:var(--duck)}
   .seq-bar{display:flex;gap:.3rem;flex-wrap:wrap}
+  /* Studio: poses. */
+  #studioCard [hidden],#studioCard[hidden]{display:none !important}
+  .studio-handles{position:absolute;inset:0 auto auto 0;width:0;height:0;z-index:5}
+  .studio-handle{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;
+    border:2px solid var(--paper);background:var(--net);opacity:.85;cursor:ns-resize;padding:0;touch-action:none}
+  .studio-handle.on{background:var(--duck);width:22px;height:22px;left:-11px;top:-11px;opacity:1}
+  .studio-handle:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .studio-list{list-style:none;margin:.5rem 0 0;padding:0;display:grid;gap:.35rem}
+  .studio-pose{display:grid;gap:.25rem;border-top:1px solid var(--rule);padding-top:.35rem}
+  .studio-pose b{display:block;font-size:.78rem}
+  .studio-pose span{display:block;font-size:.66rem;color:var(--muted)}
+  .studio-motion li{display:flex;justify-content:space-between;align-items:center;font-size:.72rem}
+  .studio-empty{font-size:.68rem;color:var(--muted)}
+  .studio-text{grid-template-columns:5.6rem 1fr}
+  .studio-text input,.studio-num{font:inherit;font-size:.72rem;min-width:0;padding:.25rem .35rem;
+    border:1px solid var(--rule);border-radius:3px;background:var(--paper);color:var(--ink)}
+  .studio-num{width:3.6rem}
+  .studio-keep{width:100%;margin-top:.35rem}
+  .studio-help,.studio-summary{text-align:left}
+  .studio-sub{margin-top:.8rem}
+  .studio-open{position:relative;overflow:hidden;text-align:center}
+  .studio-open input{position:absolute;inset:0;opacity:0;cursor:pointer}
   .seq-bar .mini{flex:1 1 auto}
   .seq-bar .mini.on{border-color:var(--duck);color:var(--duck)}
   .seq-list{list-style:none;margin:.5rem 0 0;padding:0;display:grid;gap:.16rem;
@@ -382,6 +404,68 @@
         <div class="keys" id="keys"></div>
       </section>
 
+      <section class="card" id="studioCard" hidden>
+        <h3 class="card-h">Poses</h3>
+        <div class="seq-bar">
+          <button id="poseStart" class="mini">pose the duck</button>
+          <button id="poseDone" class="mini" hidden>done</button>
+          <label class="mini studio-open">open .duckpose<input type="file" id="poseOpen" accept=".duckpose,application/json" multiple></label>
+        </div>
+        <div id="poseEditor" class="controls" hidden>
+          <div class="ctl">
+            <label for="poseJoint">Joint</label>
+            <select id="poseJoint"></select>
+            <output id="poseDeg"></output>
+          </div>
+          <div class="ctl">
+            <label for="poseAngle">Angle</label>
+            <input type="range" id="poseAngle" step="1">
+            <input type="number" id="poseNum" step="1" aria-label="Angle in degrees from standing" class="studio-num">
+          </div>
+          <p class="ctl-note studio-summary" id="poseSummary"></p>
+          <div class="seq-bar">
+            <button id="poseMirror" class="mini">mirror</button>
+            <button id="poseUndo" class="mini">undo</button>
+            <button id="poseStand" class="mini">stand</button>
+          </div>
+          <div class="ctl studio-text">
+            <label for="poseName">Name</label>
+            <input id="poseName" maxlength="60">
+          </div>
+          <div class="ctl studio-text">
+            <label for="poseAbout">For</label>
+            <input id="poseAbout" maxlength="120" placeholder="right wing raised, for greetings">
+          </div>
+          <button id="poseKeep" class="mini studio-keep">keep it as a pose</button>
+          <p class="ctl-note studio-help">Drag a dot on the duck up or down (Shift for fine). Keys: &larr; &rarr; pick a joint, &uarr; &darr; move it (Shift for 5&deg;), M mirrors, Ctrl+Z undoes, Enter keeps, Esc leaves.</p>
+        </div>
+        <ol id="poseList" class="studio-list"></ol>
+        <div id="motionCard" hidden>
+          <h3 class="card-h studio-sub">Motion from poses</h3>
+          <p class="ctl-note studio-help" id="motionEmpty">Press + on a pose to add it. The duck starts and ends standing.</p>
+          <ol id="motionList" class="studio-list studio-motion"></ol>
+          <div class="ctl studio-text">
+            <label for="motionMove">Seconds between</label>
+            <input type="number" id="motionMove" min="0.2" max="3" step="0.1" value="0.8">
+          </div>
+          <div class="ctl studio-text">
+            <label for="motionHold">Hold each</label>
+            <input type="number" id="motionHold" min="0" max="3" step="0.1" value="0">
+          </div>
+          <div class="ctl studio-text">
+            <label for="motionName">Name</label>
+            <input id="motionName" maxlength="60" placeholder="From poses">
+          </div>
+          <div class="seq-bar">
+            <button id="motionRun" class="mini">run on the practice duck</button>
+            <button id="motionSave" class="mini">download .duckintent</button>
+            <button id="motionClear" class="mini">clear</button>
+          </div>
+        </div>
+        <p class="ctl-note studio-help" id="studioNote" role="status" aria-live="polite"></p>
+        <p class="ctl-note studio-help">Poses stay in this browser. The files open in Microduck Studio on iPhone, iPad and Mac.</p>
+      </section>
+
       <section class="card">
         <h3 class="card-h">Stage</h3>
         <div class="controls">
@@ -564,5 +648,6 @@
 
 <script type="module" src="./sim.js"></script>
 <script type="module" src="./clips.js"></script>
+<script type="module" src="./studio.js"></script>
 </body>
 </html>
