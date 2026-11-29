@@ -137,6 +137,17 @@
   .seq-bar{display:flex;gap:.3rem;flex-wrap:wrap}
   /* Studio: poses. */
   #studioCard [hidden],#studioCard[hidden]{display:none !important}
+  .chat-log{list-style:none;margin:.4rem 0;padding:0;display:grid;gap:.35rem;max-height:14rem;overflow-y:auto}
+  .chat-log li p{margin:0;font-size:.7rem;line-height:1.35}
+  .chat-you p{color:var(--muted)}
+  .chat-you p::before{content:"you: "}
+  .chat-duck{border-left:2px solid var(--duck);padding-left:.4rem}
+  #chatInput{width:100%;box-sizing:border-box;font:inherit;font-size:.72rem;padding:.3rem .4rem;resize:vertical;
+    border:1px solid var(--rule);border-radius:3px;background:var(--paper);color:var(--ink)}
+  #chatCard select{font:inherit;font-size:.7rem;min-width:0}
+  .chat-set{margin-top:.4rem;font-size:.68rem}
+  .chat-set summary{cursor:pointer;color:var(--muted)}
+  .chat-remember{display:block;font-size:.64rem;margin:.2rem 0}
   .studio-handles{position:absolute;inset:0 auto auto 0;width:0;height:0;z-index:5}
   .studio-handle{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;
     border:2px solid var(--paper);background:var(--net);opacity:.85;cursor:ns-resize;padding:0;touch-action:none}
@@ -461,6 +472,23 @@
             <button id="motionSave" class="mini">download .duckintent</button>
             <button id="motionClear" class="mini">clear</button>
           </div>
+        </div>
+        <div id="chatCard">
+          <h3 class="card-h studio-sub">Ask for a motion or a pose</h3>
+          <ol id="chatLog" class="chat-log" aria-live="polite"></ol>
+          <textarea id="chatInput" rows="2" placeholder="bow slowly, then look left" aria-label="Ask the duck"></textarea>
+          <div class="seq-bar"><button id="chatSend" class="mini">ask</button></div>
+          <details class="chat-set">
+            <summary>where the chat runs</summary>
+            <div class="ctl studio-text"><label for="chatProvider">Model</label><select id="chatProvider"></select></div>
+            <div class="ctl studio-text"><label for="chatModel">Name</label><input id="chatModel" maxlength="80"></div>
+            <div class="ctl studio-text"><label for="chatUrl">Address</label><input id="chatUrl" maxlength="200"></div>
+            <div id="chatKeyRow">
+              <div class="ctl studio-text"><label for="chatKey">API key</label><input id="chatKey" type="password" autocomplete="off" spellcheck="false"></div>
+              <label class="chat-remember"><input type="checkbox" id="chatRemember"> remember the key in this browser</label>
+            </div>
+            <p class="ctl-note studio-help" id="chatHint"></p>
+          </details>
         </div>
         <p class="ctl-note studio-help" id="studioNote" role="status" aria-live="polite"></p>
         <p class="ctl-note studio-help">Poses stay in this browser. The files open in Microduck Studio on iPhone, iPad and Mac.</p>

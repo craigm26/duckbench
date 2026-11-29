@@ -10,6 +10,7 @@
 // handles over the picture, the keyboard, and the files.
 
 import { poseAt } from './intent.mjs';
+import * as chat from './chat.mjs';
 
 const STORE = 'studio.poses.v1';
 const DEG = 180 / Math.PI;
@@ -282,21 +283,21 @@ async function run() {
   note(ok ? 'Running on the practice duck. The motion rides the standing policy, so deep leg poses come out shallower than you built them.'
           : 'The duck is busy. Try again when it has finished.');
 }
-function saveMotion() {
-  const frames = track();
+function saveMotion(frames = track(), name = null, made = null) {
   const end = frames[frames.length - 1].t;
   const hz = 50;
   const out = [];
   for (let i = 0; i <= Math.round(end * hz); i++) {
     out.push(poseAt(frames, i / hz, HOME).map(v => +v.toFixed(5)));
   }
-  const names = motion.map(id => (poses.find(x => x.id === id) || {}).name).filter(Boolean);
-  const name = $('motionName').value.trim() || 'From poses';
+  const names = made || motion.map(id => (poses.find(x => x.id === id) || {}).name).filter(Boolean);
+  name = name || $('motionName').value.trim() || 'From poses';
   download(`${name}.duckintent`, {
     format: INTENT_FORMAT, name, hz, frames: out,
     netYaw: 0, loops: false, startsFrom: 'standing', endsIn: 'standing',
     policy: 'BEST_alpha_stand.onnx', authored: true,
-    note: `Made from saved poses in the browser: ${names.join(', ')}. Starts and ends standing.`,
+    note: made ? `Drafted in the browser chat${names.length ? ` from saved poses: ${names.join(', ')}` : ''}. Starts and ends standing.`
+               : `Made from saved poses in the browser: ${names.join(', ')}. Starts and ends standing.`,
   });
 }
 
@@ -337,6 +338,135 @@ window.addEventListener('keydown', e => {
   e.stopImmediatePropagation();
 }, true);
 
+
+// ── chat ──────────────────────────────────────────────────────────────────
+// One sentence in, a motion or a pose out. The model only proposes; chat.mjs
+// resolves it against the real joints and travel, the same rules as the phone.
+const CHAT = 'studio.chat.v1';
+let history = [];          // the conversation the model sees, short
+let drafted = null;        // the last thing the chat made, waiting for a button
+function chatSettings() {
+  try { return JSON.parse(localStorage.getItem(CHAT) || '{}'); } catch { return {}; }
+}
+function saveChatSettings() {
+  const s = { provider: $('chatProvider').value, model: $('chatModel').value.trim(),
+              url: $('chatUrl').value.trim(), key: $('chatRemember').checked ? $('chatKey').value.trim() : '',
+              remember: $('chatRemember').checked };
+  try { localStorage.setItem(CHAT, JSON.stringify(s)); } catch {}
+}
+function paintProvider() {
+  const p = chat.PROVIDERS[$('chatProvider').value];
+  $('chatModel').placeholder = p.model;
+  $('chatUrl').placeholder = p.url;
+  $('chatKeyRow').hidden = !p.key;
+  $('chatHint').textContent = p.key
+    ? 'Your key goes from this browser straight to the provider. It is kept only if you tick "remember".'
+    : `Runs on your own computer. Start Ollama with OLLAMA_ORIGINS=${location.origin} so this page may talk to it.`;
+}
+function robot() { return { names: NAMES, home: HOME, lo: LO, hi: HI }; }
+function say(who, text, actions = []) {
+  const li = document.createElement('li');
+  li.className = `chat-${who}`;
+  const p = document.createElement('p'); p.textContent = text; li.appendChild(p);
+  if (actions.length) {
+    const bar = document.createElement('div'); bar.className = 'seq-bar';
+    for (const [label, fn] of actions) {
+      const b = document.createElement('button'); b.className = 'mini'; b.textContent = label;
+      b.addEventListener('click', fn); bar.appendChild(b);
+    }
+    li.appendChild(bar);
+  }
+  $('chatLog').appendChild(li);
+  li.scrollIntoView({ block: 'nearest' });
+  return li;
+}
+async function send() {
+  const text = $('chatInput').value.trim();
+  if (!text) return;
+  $('chatInput').value = '';
+  say('you', text);
+  const s = { provider: $('chatProvider').value, model: $('chatModel').value.trim(),
+              url: $('chatUrl').value.trim(), key: $('chatKey').value.trim() };
+  saveChatSettings();
+  const wait = say('duck', 'Thinking…');
+  $('chatSend').disabled = true;
+  history.push({ role: 'user', content: text });
+  history = history.slice(-8);
+  try {
+    const system = chat.instructions(robot(), poses, p => summary(fromFile(p)));
+    const reply = await chat.ask(s, system, history);
+    history.push({ role: 'assistant', content: reply });
+    wait.remove();
+    show(chat.parse(reply));
+  } catch (err) {
+    wait.remove();
+    history.pop();
+    say('duck', err.message);
+  } finally {
+    $('chatSend').disabled = false;
+  }
+}
+function show(proposal) {
+  if (proposal.kind === 'pose') {
+    const r = chat.resolvePose(proposal, poses, robot(), fromFile);
+    drafted = r;
+    const extra = r.beak ? ' The practice duck has no beak motor, so the beak was left out.' : '';
+    say('duck', `A pose, "${r.name}": ${summary(r.q)}.${r.from ? ` Starts from "${r.from}".` : ''}${extra}`, [
+      ['keep it as a pose', () => {
+        const name = uniqueName(r.name);
+        poses.unshift(toFile(name, r.about, r.q, { kind: 'derived', how: 'drafted in the chat' }));
+        save(); paintList();
+        note(`Kept as the pose "${name}".`);
+      }],
+      ['show me', () => startPosing(r.q)],
+    ]);
+    return;
+  }
+  const m = chat.resolveMotion(proposal, poses, robot(), fromFile);
+  drafted = m;
+  const end = m.frames[m.frames.length - 1].t;
+  const uses = m.poses.length ? ` Uses your poses: ${m.poses.join(', ')}.` : '';
+  const extra = m.beak ? ' The practice duck has no beak motor, so the beak was left out.' : '';
+  const li = say('duck', `A motion, "${m.name}": ${m.frames.length} keyframes over ${end.toFixed(1)} s.${uses}${extra}`, [
+    ['run on the practice duck', async () => {
+      if (q) stopPosing();
+      const ok = await api.play(m.frames, 1);
+      note(ok ? `Running "${m.name}". It rides the standing policy, so deep leg moves come out shallower.` : 'The duck is busy. Try again when it has finished.');
+    }],
+    ['download .duckintent', () => saveMotion(m.frames, m.name, m.poses)],
+    ['keep each keyframe as a pose', () => {
+      let n = 0;
+      m.frames.forEach((f, i) => {
+        if (f.pose.every((v, k) => Math.abs(v - HOME[k]) < 1e-6)) return;
+        poses.unshift(toFile(uniqueName(`${m.name} ${++n}`), `keyframe ${i + 1} of ${m.name}`, f.pose,
+                             { kind: 'motionFrame', how: `frame at ${f.t.toFixed(2)} s of ${m.name}` }));
+      });
+      save(); paintList();
+      note(n ? `Kept ${n} pose${n === 1 ? '' : 's'} from "${m.name}".` : 'Every keyframe was standing, so there was nothing to keep.');
+    }],
+  ]);
+  li.dataset.frames = String(m.frames.length);
+}
+function initChat() {
+  const sel = $('chatProvider');
+  for (const [id, p] of Object.entries(chat.PROVIDERS)) {
+    const o = document.createElement('option'); o.value = id; o.textContent = p.label; sel.appendChild(o);
+  }
+  const s = chatSettings();
+  if (s.provider && chat.PROVIDERS[s.provider]) sel.value = s.provider;
+  $('chatModel').value = s.model || '';
+  $('chatUrl').value = s.url || '';
+  $('chatKey').value = s.key || '';
+  $('chatRemember').checked = !!s.remember;
+  sel.addEventListener('change', () => { paintProvider(); saveChatSettings(); });
+  $('chatRemember').addEventListener('change', saveChatSettings);
+  $('chatSend').addEventListener('click', send);
+  $('chatInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+  });
+  paintProvider();
+}
+
 function note(text) { $('studioNote').textContent = text; }
 
 // ── start ─────────────────────────────────────────────────────────────────
@@ -357,10 +487,10 @@ function init() {
   $('poseStand').addEventListener('click', () => { if (q) { undo.push(q.slice()); q = HOME.slice(); api.setPose(q); paintJoint(); } });
   $('poseOpen').addEventListener('change', e => { openFiles([...e.target.files]); e.target.value = ''; });
   $('motionRun').addEventListener('click', run);
-  $('motionSave').addEventListener('click', saveMotion);
+  $('motionSave').addEventListener('click', () => saveMotion());
   $('motionClear').addEventListener('click', () => { motion = []; paintMotion(); });
   $('view').parentElement.appendChild(handles);
-  load(); paintList(); paintMotion();
+  load(); paintList(); paintMotion(); initChat();
   $('studioCard').hidden = false;
   (function frame() { placeHandles(); requestAnimationFrame(frame); })();
 }
