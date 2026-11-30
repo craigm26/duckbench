@@ -1,0 +1,1018 @@
+{
+ "generated": "2026-09-07T22:20:30.278Z",
+ "what": "ROUND 6 — what physically limits the ceiling",
+ "role": "DIAGNOSTIC ONLY. No verdict, k, or objective is produced here.",
+ "parity": "every core cell is checked against climb/robust.mjs scoreRobust: peak trunk height to 0.01 mm, peak |actuator force| to 1e-6 N.m",
+ "forcerange_Nm": 0.6405,
+ "actuatorsInSlotOrder": [
+  "left_hip_yaw",
+  "left_hip_roll",
+  "left_hip_pitch",
+  "left_knee",
+  "left_ankle",
+  "neck_pitch",
+  "head_pitch",
+  "head_yaw",
+  "head_roll",
+  "right_hip_yaw",
+  "right_hip_roll",
+  "right_hip_pitch",
+  "right_knee",
+  "right_ankle"
+ ],
+ "neckStall_N": 7.66,
+ "bodyWeight_N": 7.23,
+ "rise_mm": 60,
+ "files": [
+  {
+   "file": "exp_2026-09-06_wall_momentum_chimney/neck40_round2_best_r6_ceilvault_60mm.json",
+   "sha256": "f6d989d344a15311a24bb8ab627cc554fad66862392effdd56cd1e989446cc34",
+   "move": "f6d989d344a1",
+   "parityOK": true,
+   "parityCells": "9/9 EXACT",
+   "rows": [
+    {
+     "cell": 0,
+     "rise_mm": 50,
+     "drop": 0.12,
+     "fmul": 1,
+     "peakAboveTread_mm": 123.1,
+     "over95": true,
+     "parity": {
+      "myPeakZ_mm": 173.115473,
+      "robustPeakZ_mm": 173.115473,
+      "dz_mm": 0,
+      "myMaxTq": 0.6405,
+      "robustMaxTq": 0.6405,
+      "dTq_Nm": 0,
+      "exact": true
+     },
+     "pushOffTicks": 109,
+     "pushOffMs": 2180,
+     "peakAtTick": 151,
+     "peakAtTrackTime_s": 3.02,
+     "peakDuringTrack": true,
+     "trackTicks": 159,
+     "torqueCeilingFrac_pushOff": {
+      "hipPitch": 0.5505,
+      "knee": 0.4128,
+      "ankle": 0.0367,
+      "hipRoll": 0,
+      "hipYaw": 0,
+      "neckPitch": 0.0092,
+      "headPitch": 0.0459
+     },
+     "torqueCeilingFrac_track": {
+      "hipPitch": 0.4151,
+      "knee": 0.2956,
+      "ankle": 0.0252,
+      "hipRoll": 0,
+      "hipYaw": 0,
+      "neckPitch": 0.0063,
+      "headPitch": 0.0314
+     },
+     "anyActuatorAtCeiling_pushOff": 0.789,
+     "commandClipFrac_pushOff": 0.9908,
+     "neckLeverH_mm": {
+      "min": 32.5,
+      "max": 76.3
+     },
+     "neckMaxForceAtBeak_N": {
+      "atMinLever": 19.678,
+      "atMaxLever": 8.392
+     },
+     "segmentTorqueCeilingFrac": {
+      "reach": {
+       "hipPitch": 0,
+       "knee": 0,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "pre": {
+       "hipPitch": 0,
+       "knee": 0.0909,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "vault": {
+       "hipPitch": 0.1,
+       "knee": 0.1,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "tuck": {
+       "hipPitch": 0.65,
+       "knee": 0.55,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "land": {
+       "hipPitch": 0.2593,
+       "knee": 0.2963,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0.1852
+      },
+      "return": {
+       "hipPitch": 0.5143,
+       "knee": 0.4,
+       "ankle": 0.0857,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      }
+     }
+    },
+    {
+     "cell": 1,
+     "rise_mm": 50,
+     "drop": 0.13,
+     "fmul": 0.7,
+     "peakAboveTread_mm": 83.2,
+     "over95": false,
+     "parity": {
+      "myPeakZ_mm": 133.156522,
+      "robustPeakZ_mm": 133.156522,
+      "dz_mm": 0,
+      "myMaxTq": 0.6405,
+      "robustMaxTq": 0.6405,
+      "dTq_Nm": 0,
+      "exact": true
+     },
+     "pushOffTicks": 79,
+     "pushOffMs": 1580,
+     "peakAtTick": 122,
+     "peakAtTrackTime_s": 2.44,
+     "peakDuringTrack": true,
+     "trackTicks": 159,
+     "torqueCeilingFrac_pushOff": {
+      "hipPitch": 0.3544,
+      "knee": 0.2405,
+      "ankle": 0.0127,
+      "hipRoll": 0,
+      "hipYaw": 0,
+      "neckPitch": 0,
+      "headPitch": 0.0253
+     },
+     "torqueCeilingFrac_track": {
+      "hipPitch": 0.2453,
+      "knee": 0.2075,
+      "ankle": 0.0377,
+      "hipRoll": 0,
+      "hipYaw": 0,
+      "neckPitch": 0.0189,
+      "headPitch": 0.0126
+     },
+     "anyActuatorAtCeiling_pushOff": 0.4937,
+     "commandClipFrac_pushOff": 1,
+     "neckLeverH_mm": {
+      "min": 45.8,
+      "max": 77.5
+     },
+     "neckMaxForceAtBeak_N": {
+      "atMinLever": 13.98,
+      "atMaxLever": 8.27
+     },
+     "segmentTorqueCeilingFrac": {
+      "reach": {
+       "hipPitch": 0,
+       "knee": 0,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "pre": {
+       "hipPitch": 0,
+       "knee": 0.0909,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "vault": {
+       "hipPitch": 0,
+       "knee": 0.1,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "tuck": {
+       "hipPitch": 0.5,
+       "knee": 0.6,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "land": {
+       "hipPitch": 0.1481,
+       "knee": 0.1111,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0.0741
+      },
+      "return": {
+       "hipPitch": 0.3143,
+       "knee": 0.0286,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      }
+     }
+    },
+    {
+     "cell": 2,
+     "rise_mm": 50,
+     "drop": 0.125,
+     "fmul": 1.3,
+     "peakAboveTread_mm": 118.7,
+     "over95": true,
+     "parity": {
+      "myPeakZ_mm": 168.671588,
+      "robustPeakZ_mm": 168.671588,
+      "dz_mm": 0,
+      "myMaxTq": 0.6405,
+      "robustMaxTq": 0.6405,
+      "dTq_Nm": 0,
+      "exact": true
+     },
+     "pushOffTicks": 99,
+     "pushOffMs": 1980,
+     "peakAtTick": 142,
+     "peakAtTrackTime_s": 2.84,
+     "peakDuringTrack": true,
+     "trackTicks": 159,
+     "torqueCeilingFrac_pushOff": {
+      "hipPitch": 0.2727,
+      "knee": 0.2222,
+      "ankle": 0.0202,
+      "hipRoll": 0,
+      "hipYaw": 0,
+      "neckPitch": 0.0101,
+      "headPitch": 0.0505
+     },
+     "torqueCeilingFrac_track": {
+      "hipPitch": 0.2075,
+      "knee": 0.1635,
+      "ankle": 0.0189,
+      "hipRoll": 0,
+      "hipYaw": 0,
+      "neckPitch": 0.0063,
+      "headPitch": 0.0314
+     },
+     "anyActuatorAtCeiling_pushOff": 0.4444,
+     "commandClipFrac_pushOff": 0.9899,
+     "neckLeverH_mm": {
+      "min": 29.7,
+      "max": 76.4
+     },
+     "neckMaxForceAtBeak_N": {
+      "atMinLever": 21.583,
+      "atMaxLever": 8.386
+     },
+     "segmentTorqueCeilingFrac": {
+      "reach": {
+       "hipPitch": 0,
+       "knee": 0,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "pre": {
+       "hipPitch": 0,
+       "knee": 0.2727,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "vault": {
+       "hipPitch": 0,
+       "knee": 0,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "tuck": {
+       "hipPitch": 0.55,
+       "knee": 0.55,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "land": {
+       "hipPitch": 0.1111,
+       "knee": 0.0741,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0.1852
+      },
+      "return": {
+       "hipPitch": 0.3714,
+       "knee": 0.1714,
+       "ankle": 0.0571,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      }
+     }
+    },
+    {
+     "cell": 3,
+     "rise_mm": 60,
+     "drop": 0.12,
+     "fmul": 1,
+     "peakAboveTread_mm": 121.3,
+     "over95": true,
+     "parity": {
+      "myPeakZ_mm": 181.328865,
+      "robustPeakZ_mm": 181.328865,
+      "dz_mm": 0,
+      "myMaxTq": 0.6405,
+      "robustMaxTq": 0.6405,
+      "dTq_Nm": 0,
+      "exact": true
+     },
+     "pushOffTicks": 113,
+     "pushOffMs": 2260,
+     "peakAtTick": 155,
+     "peakAtTrackTime_s": 3.1,
+     "peakDuringTrack": true,
+     "trackTicks": 159,
+     "torqueCeilingFrac_pushOff": {
+      "hipPitch": 0.3717,
+      "knee": 0.2566,
+      "ankle": 0.0088,
+      "hipRoll": 0,
+      "hipYaw": 0,
+      "neckPitch": 0,
+      "headPitch": 0.0442
+     },
+     "torqueCeilingFrac_track": {
+      "hipPitch": 0.283,
+      "knee": 0.195,
+      "ankle": 0.0063,
+      "hipRoll": 0,
+      "hipYaw": 0,
+      "neckPitch": 0,
+      "headPitch": 0.0314
+     },
+     "anyActuatorAtCeiling_pushOff": 0.5929,
+     "commandClipFrac_pushOff": 0.9115,
+     "neckLeverH_mm": {
+      "min": 19.7,
+      "max": 76.2
+     },
+     "neckMaxForceAtBeak_N": {
+      "atMinLever": 32.519,
+      "atMaxLever": 8.41
+     },
+     "segmentTorqueCeilingFrac": {
+      "reach": {
+       "hipPitch": 0,
+       "knee": 0,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "pre": {
+       "hipPitch": 0,
+       "knee": 0.0909,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "vault": {
+       "hipPitch": 0.1,
+       "knee": 0.1,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "tuck": {
+       "hipPitch": 0.55,
+       "knee": 0.55,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "land": {
+       "hipPitch": 0.0741,
+       "knee": 0.1111,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0.1852
+      },
+      "return": {
+       "hipPitch": 0.4571,
+       "knee": 0.2857,
+       "ankle": 0.0286,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      }
+     }
+    },
+    {
+     "cell": 4,
+     "rise_mm": 60,
+     "drop": 0.13,
+     "fmul": 0.7,
+     "peakAboveTread_mm": 120.1,
+     "over95": true,
+     "parity": {
+      "myPeakZ_mm": 180.103744,
+      "robustPeakZ_mm": 180.103744,
+      "dz_mm": 0,
+      "myMaxTq": 0.6405,
+      "robustMaxTq": 0.6405,
+      "dTq_Nm": 0,
+      "exact": true
+     },
+     "pushOffTicks": 100,
+     "pushOffMs": 2000,
+     "peakAtTick": 142,
+     "peakAtTrackTime_s": 2.84,
+     "peakDuringTrack": true,
+     "trackTicks": 159,
+     "torqueCeilingFrac_pushOff": {
+      "hipPitch": 0.27,
+      "knee": 0.21,
+      "ankle": 0.01,
+      "hipRoll": 0,
+      "hipYaw": 0,
+      "neckPitch": 0,
+      "headPitch": 0.06
+     },
+     "torqueCeilingFrac_track": {
+      "hipPitch": 0.2516,
+      "knee": 0.2075,
+      "ankle": 0.0126,
+      "hipRoll": 0,
+      "hipYaw": 0,
+      "neckPitch": 0,
+      "headPitch": 0.0377
+     },
+     "anyActuatorAtCeiling_pushOff": 0.47,
+     "commandClipFrac_pushOff": 1,
+     "neckLeverH_mm": {
+      "min": 29,
+      "max": 74.9
+     },
+     "neckMaxForceAtBeak_N": {
+      "atMinLever": 22.053,
+      "atMaxLever": 8.553
+     },
+     "segmentTorqueCeilingFrac": {
+      "reach": {
+       "hipPitch": 0,
+       "knee": 0,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "pre": {
+       "hipPitch": 0,
+       "knee": 0.0909,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "vault": {
+       "hipPitch": 0,
+       "knee": 0.1,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "tuck": {
+       "hipPitch": 0.5,
+       "knee": 0.55,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "land": {
+       "hipPitch": 0.1481,
+       "knee": 0.1481,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0.2222
+      },
+      "return": {
+       "hipPitch": 0.2286,
+       "knee": 0.0286,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      }
+     }
+    },
+    {
+     "cell": 5,
+     "rise_mm": 60,
+     "drop": 0.125,
+     "fmul": 1.3,
+     "peakAboveTread_mm": 107.5,
+     "over95": true,
+     "parity": {
+      "myPeakZ_mm": 167.511386,
+      "robustPeakZ_mm": 167.511386,
+      "dz_mm": 0,
+      "myMaxTq": 0.6405,
+      "robustMaxTq": 0.6405,
+      "dTq_Nm": 0,
+      "exact": true
+     },
+     "pushOffTicks": 78,
+     "pushOffMs": 1560,
+     "peakAtTick": 121,
+     "peakAtTrackTime_s": 2.42,
+     "peakDuringTrack": true,
+     "trackTicks": 159,
+     "torqueCeilingFrac_pushOff": {
+      "hipPitch": 0.3077,
+      "knee": 0.2179,
+      "ankle": 0,
+      "hipRoll": 0,
+      "hipYaw": 0,
+      "neckPitch": 0,
+      "headPitch": 0.0641
+     },
+     "torqueCeilingFrac_track": {
+      "hipPitch": 0.1761,
+      "knee": 0.1321,
+      "ankle": 0.0126,
+      "hipRoll": 0,
+      "hipYaw": 0,
+      "neckPitch": 0,
+      "headPitch": 0.0314
+     },
+     "anyActuatorAtCeiling_pushOff": 0.4103,
+     "commandClipFrac_pushOff": 1,
+     "neckLeverH_mm": {
+      "min": 27.7,
+      "max": 77
+     },
+     "neckMaxForceAtBeak_N": {
+      "atMinLever": 23.145,
+      "atMaxLever": 8.318
+     },
+     "segmentTorqueCeilingFrac": {
+      "reach": {
+       "hipPitch": 0,
+       "knee": 0,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "pre": {
+       "hipPitch": 0,
+       "knee": 0.2727,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "vault": {
+       "hipPitch": 0,
+       "knee": 0,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "tuck": {
+       "hipPitch": 0.5,
+       "knee": 0.55,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "land": {
+       "hipPitch": 0.1111,
+       "knee": 0.0741,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0.1481
+      },
+      "return": {
+       "hipPitch": 0.3429,
+       "knee": 0.0857,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0.0286
+      }
+     }
+    },
+    {
+     "cell": 6,
+     "rise_mm": 70,
+     "drop": 0.12,
+     "fmul": 1,
+     "peakAboveTread_mm": 50.2,
+     "over95": false,
+     "parity": {
+      "myPeakZ_mm": 120.206436,
+      "robustPeakZ_mm": 120.206436,
+      "dz_mm": 0,
+      "myMaxTq": 0.6405,
+      "robustMaxTq": 0.6405,
+      "dTq_Nm": 0,
+      "exact": true
+     },
+     "pushOffTicks": 18,
+     "pushOffMs": 360,
+     "peakAtTick": 60,
+     "peakAtTrackTime_s": 1.2,
+     "peakDuringTrack": true,
+     "trackTicks": 159,
+     "torqueCeilingFrac_pushOff": {
+      "hipPitch": 0.6667,
+      "knee": 0.6111,
+      "ankle": 0,
+      "hipRoll": 0,
+      "hipYaw": 0,
+      "neckPitch": 0,
+      "headPitch": 0.1111
+     },
+     "torqueCeilingFrac_track": {
+      "hipPitch": 0.2579,
+      "knee": 0.1572,
+      "ankle": 0.0377,
+      "hipRoll": 0,
+      "hipYaw": 0,
+      "neckPitch": 0,
+      "headPitch": 0.044
+     },
+     "anyActuatorAtCeiling_pushOff": 0.8889,
+     "commandClipFrac_pushOff": 1,
+     "neckLeverH_mm": {
+      "min": 31,
+      "max": 49.5
+     },
+     "neckMaxForceAtBeak_N": {
+      "atMinLever": 20.628,
+      "atMaxLever": 12.952
+     },
+     "segmentTorqueCeilingFrac": {
+      "reach": {
+       "hipPitch": 0,
+       "knee": 0,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "pre": {
+       "hipPitch": 0,
+       "knee": 0.0909,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "vault": {
+       "hipPitch": 0.1,
+       "knee": 0.1,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "tuck": {
+       "hipPitch": 0.6,
+       "knee": 0.5,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "land": {
+       "hipPitch": 0.0741,
+       "knee": 0.0741,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0.2593
+      },
+      "return": {
+       "hipPitch": 0.1429,
+       "knee": 0.1143,
+       "ankle": 0.0286,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      }
+     }
+    },
+    {
+     "cell": 7,
+     "rise_mm": 70,
+     "drop": 0.13,
+     "fmul": 0.7,
+     "peakAboveTread_mm": 48.9,
+     "over95": false,
+     "parity": {
+      "myPeakZ_mm": 118.898334,
+      "robustPeakZ_mm": 118.898334,
+      "dz_mm": 0,
+      "myMaxTq": 0.6405,
+      "robustMaxTq": 0.6405,
+      "dTq_Nm": 0,
+      "exact": true
+     },
+     "pushOffTicks": 98,
+     "pushOffMs": 1960,
+     "peakAtTick": 140,
+     "peakAtTrackTime_s": 2.8000000000000003,
+     "peakDuringTrack": true,
+     "trackTicks": 159,
+     "torqueCeilingFrac_pushOff": {
+      "hipPitch": 0.2551,
+      "knee": 0.2347,
+      "ankle": 0.102,
+      "hipRoll": 0,
+      "hipYaw": 0,
+      "neckPitch": 0.051,
+      "headPitch": 0.0408
+     },
+     "torqueCeilingFrac_track": {
+      "hipPitch": 0.1572,
+      "knee": 0.1572,
+      "ankle": 0.0629,
+      "hipRoll": 0,
+      "hipYaw": 0,
+      "neckPitch": 0.0314,
+      "headPitch": 0.0252
+     },
+     "anyActuatorAtCeiling_pushOff": 0.4082,
+     "commandClipFrac_pushOff": 0.8163,
+     "neckLeverH_mm": {
+      "min": 16.6,
+      "max": 74.7
+     },
+     "neckMaxForceAtBeak_N": {
+      "atMinLever": 38.525,
+      "atMaxLever": 8.572
+     },
+     "segmentTorqueCeilingFrac": {
+      "reach": {
+       "hipPitch": 0,
+       "knee": 0,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "pre": {
+       "hipPitch": 0,
+       "knee": 0.0909,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "vault": {
+       "hipPitch": 0,
+       "knee": 0.1,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "tuck": {
+       "hipPitch": 0.45,
+       "knee": 0.5,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "land": {
+       "hipPitch": 0.1111,
+       "knee": 0.0741,
+       "ankle": 0.0741,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0.1111
+      },
+      "return": {
+       "hipPitch": 0.2286,
+       "knee": 0.1429,
+       "ankle": 0.1429,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      }
+     }
+    },
+    {
+     "cell": 8,
+     "rise_mm": 70,
+     "drop": 0.125,
+     "fmul": 1.3,
+     "peakAboveTread_mm": 117.3,
+     "over95": true,
+     "parity": {
+      "myPeakZ_mm": 187.31965,
+      "robustPeakZ_mm": 187.31965,
+      "dz_mm": 0,
+      "myMaxTq": 0.6405,
+      "robustMaxTq": 0.6405,
+      "dTq_Nm": 0,
+      "exact": true
+     },
+     "pushOffTicks": 96,
+     "pushOffMs": 1920,
+     "peakAtTick": 139,
+     "peakAtTrackTime_s": 2.7800000000000002,
+     "peakDuringTrack": true,
+     "trackTicks": 159,
+     "torqueCeilingFrac_pushOff": {
+      "hipPitch": 0.3333,
+      "knee": 0.3021,
+      "ankle": 0.0208,
+      "hipRoll": 0,
+      "hipYaw": 0,
+      "neckPitch": 0.0313,
+      "headPitch": 0.0729
+     },
+     "torqueCeilingFrac_track": {
+      "hipPitch": 0.239,
+      "knee": 0.2013,
+      "ankle": 0.0126,
+      "hipRoll": 0,
+      "hipYaw": 0,
+      "neckPitch": 0.0189,
+      "headPitch": 0.044
+     },
+     "anyActuatorAtCeiling_pushOff": 0.6146,
+     "commandClipFrac_pushOff": 1,
+     "neckLeverH_mm": {
+      "min": 19.9,
+      "max": 77
+     },
+     "neckMaxForceAtBeak_N": {
+      "atMinLever": 32.244,
+      "atMaxLever": 8.323
+     },
+     "segmentTorqueCeilingFrac": {
+      "reach": {
+       "hipPitch": 0,
+       "knee": 0,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "pre": {
+       "hipPitch": 0,
+       "knee": 0.2727,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "vault": {
+       "hipPitch": 0,
+       "knee": 0,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "tuck": {
+       "hipPitch": 0.5,
+       "knee": 0.55,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      },
+      "land": {
+       "hipPitch": 0.0741,
+       "knee": 0.037,
+       "ankle": 0,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0.2593
+      },
+      "return": {
+       "hipPitch": 0.4857,
+       "knee": 0.3143,
+       "ankle": 0.0571,
+       "hipRoll": 0,
+       "hipYaw": 0,
+       "neckPitch": 0,
+       "headPitch": 0
+      }
+     }
+    }
+   ],
+   "summary": {
+    "meanPeakAboveTread_mm": 98.9222,
+    "ceilingCore": 6,
+    "meanPushOffTicks": 87.7778,
+    "meanTorqueCeilingFrac_pushOff": {
+     "hipPitch": 0.3758,
+     "knee": 0.3009,
+     "ankle": 0.0235,
+     "hipRoll": 0,
+     "hipYaw": 0,
+     "neckPitch": 0.0113,
+     "headPitch": 0.0572
+    },
+    "meanAnyActuatorAtCeiling_pushOff": 0.568,
+    "meanCommandClipFrac_pushOff": 0.9676,
+    "neckLeverH_mm_min": 16.6,
+    "neckLeverH_mm_max": 77.5
+   }
+  }
+ ]
+}

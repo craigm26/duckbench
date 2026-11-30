@@ -247,6 +247,30 @@ from zero at that n; the knee's r is −0.005), `results/r6_limits_table-results
 like a symptom of lifting rather than the cause of failing; the lever arithmetic above is the
 argument, the correlation only fails to contradict it.
 
+### A 10 mm shorter neck, measured (2026-09-07)
+
+The lever argument above was tested by changing the robot: `sim/scene_physics.xml`'s
+`neck_pitch` link, 50 mm between the `neck_pitch` and `head_pitch` axes on the stock robot, was
+compiled at 45, 40, 35, 30 and 20 mm (`variants/neck40/compile_neck.mjs`; the unchanged XML
+recompiles to the shipped plant's digest). The round-6 trace on the variant plants (parity `9/9
+EXACT` on every one) shortens the push-off lever from 12–89 mm to 12–78 mm at 40 mm, worth
+**8.2 N** at the beak instead of 7.2 N. The stock vaults do not survive the change (ceiling 5 → 0
+or 1 on every shorter neck; they were tuned for a 50 mm reach), so the round-6 ceiling search was
+re-run on every plant at equal 1500 s budgets, the stock plant as control: **50 mm → 5 (its warm-start incumbent; the search found nothing
+better in the budget), 45 → 4, 40 → 6, 35 → 5, 30 → 5, 20 → 3** (`variants/neck40/results/`). Continued solo from its own best,
+the 40 mm plant reached **ceilingCore 6 of 9 with kCore 5 and kCoreStable 5** (move
+`f6d989d344a1`) — the first robot change to move the ceiling past 5, and still short of the bar
+of 7 after roughly 1,000 evaluations. Its misses are two of the three 70 mm cells and the
+slippery high-drop cell at 50 mm.
+
+The same trace corrects the reading above. On the stock plant the `neck_pitch` servo is at its
+0.6405 N·m ceiling in only **4–9 %** of push-off ticks, the hips in **45–46 %** and the knees in
+**31–43 %** (`variants/neck40/results/limits_stock_vaults_on_neck50.json` →
+`files[].summary.meanTorqueCeilingFrac_pushOff`). The strut lever is real geometry, but the neck
+is not the actuator that saturates; the shorter neck helps by relieving the whole push-off (any
+actuator at its cap falls from 67–73 % of push-off ticks to 45–57 % on the 40 mm bests). Simulation
+only, on an approximate body; which printed part sets the 50 mm is not identified here.
+
 ### Above 80 mm it is a lift budget
 
 At a rise `h`, `honest` needs the trunk at `h + 95` mm. A standing duck's trunk sits at
@@ -290,7 +314,10 @@ Not another optimiser over the vault's 29 parameters. The round-6 judge names tw
 (`results/r6_judge-results.json` → `whyItFailed.whatWouldHaveToChange`):
 
 1. **The robot.** More torque at the neck than 0.6405 N·m, or the same torque through a shorter
-   strut lever than the 87.3–89.5 mm the vault pose forces. The arm is the term that eats it.
+   strut lever than the 87.3–89.5 mm the vault pose forces. **Measured on 2026-09-07:** a 40 mm
+   neck link (10 mm shorter) and a re-searched vault reach a ceiling of **6 of 9** (5 stable) —
+   past 5 for the first time, not yet 7 — see *A 10 mm shorter neck, measured* above and
+   `variants/neck40/`.
 2. **The move class.** A move that does not ask the duck to lift its own trunk 95 mm unaided: a
    second duck to push off, a wall or rail to react against, a lever or a ramp placed first.
 

@@ -25,3 +25,6 @@ site/.wrangler/
 
 # what /upload writes: named or digest-named networks for one bench session
 sim/uploads/
+
+# Policies uploaded through the running bench service (runtime data, not source)
+sim/uploaded-*
