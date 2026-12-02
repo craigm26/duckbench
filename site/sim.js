@@ -17,6 +17,9 @@ import { yawOf } from './approach.js';
 import { makeRunner, stageFor, describe as describeStep } from './sequence.js';
 import { makePad, ACTIONS } from './gamepad.js';
 import { xrSupport, startXR } from './xr.js';
+import { makeXRInput, stickToCommand, buildMenu, nextIndex, poseToQ, poseTrack,
+         describeDrive, captionLines, wrap, followYaw } from './xrinput.mjs';
+import { makeCaption } from './xrcaption.js';
 
 // The two robots. Skates are a DIFFERENT MODEL, not a different policy: four
 // extra bodies on passive wheel joints, so the physics, the geometry and the
@@ -372,6 +375,8 @@ addEventListener('blur', () => keys.clear());
 let stickCmd = null;
 let pad = null, padCmd = null;
 let xrSession = null;
+let xrCmd = null;          // drive from the headset's sticks or a pinch, while in XR
+let runFrame = null;       // one frame of physics and sequencing; set once booted
 let zoom = 1;
 const SLOT_STORE = 'microduck.slots.v1';
 
@@ -379,6 +384,12 @@ function readControls() {
   // A sequence in flight outranks all three: the approach controller is closing
   // a loop on position, and a hand resting on an arrow key would fight it.
   if (autoCmd) { cmdState.vx = autoCmd.vx; cmdState.vyaw = autoCmd.vyaw; return; }
+  // In a headset the on-screen controls are out of reach, so the headset's own
+  // input comes next. It is already a scaled command, the same as the stick's.
+  if (xrSession && xrCmd && (Math.abs(xrCmd.vx) > 0.001 || Math.abs(xrCmd.vyaw) > 0.001)) {
+    cmdState.vx = xrCmd.vx; cmdState.vyaw = xrCmd.vyaw;
+    return;
+  }
   // A connected pad wins over the thumbstick, which wins over the keyboard —
   // whichever the person actually touched last is the one they meant.
   if (padCmd && (Math.abs(padCmd.vx) > 0.001 || Math.abs(padCmd.vyaw) > 0.001)) {
@@ -1080,12 +1091,10 @@ function buildTouch() {
   // Forward is up. The policy needs about 0.3 before it walks at all, so the
   // stick starts there rather than at zero — a thumb barely off centre should
   // move the duck, not sit in a dead band.
+  // The mapping is shared with the headset's sticks (xrinput.mjs), so the
+  // two cannot drift apart.
   makeStick(document.getElementById('stick'), (x, y) => {
-    const push = Math.hypot(x, y);
-    stickCmd = push < 0.12
-      ? { vx: 0, vyaw: 0 }
-      : { vx: -y > 0 ? -y * driveSpeed.fwd : -y * -driveSpeed.back,
-          vyaw: -x * driveSpeed.ang };
+    stickCmd = stickToCommand(x, y, driveSpeed);
     window.__stick = stickCmd;
   });
   const all = ALL_MOVES;
@@ -1199,19 +1208,82 @@ async function loadVariant(name) {
       xrBtn.textContent = support.ar ? 'AR' : 'VR';
       xrBtn.title = support.ar ? 'View in AR' : 'View in VR';
       xrBtn.setAttribute('aria-label', xrBtn.title);
+      // In-headset control. The rules are in xrinput.mjs; this is the wiring:
+      // the selection list, what "do it" means for a pose and for a move, and
+      // the caption that says in text everything the page would say.
+      let caption = null;
+      const xr = { input: null, menu: [], sel: 0, doing: null, hands: false,
+                   panelYaw: null, panelPos: [0, 1.2, -1] };
+      const savedPoses = () => {
+        try { return JSON.parse(localStorage.getItem('studio.poses.v1') || '[]').filter(p => p && p.format === 'duck-pose/1'); }
+        catch { return []; }
+      };
+      function xrDo(item) {
+        if (!item) return;
+        xr.doing = item.label; xr.doingAt = performance.now();
+        if (item.kind === 'move') {
+          const move = ALL_MOVES.find(m => m.id === item.id);
+          if (move) request(move);
+          return;
+        }
+        const r = studioApi.ranges();
+        const q = poseToQ(item.pose, studioApi.names(), HOME, r.lo, r.hi);
+        studioApi.play(poseTrack(q, HOME), 1).then(ok => {
+          if (!ok) say('The duck is busy. Try again when it has finished.');
+        });
+      }
+      function xrInput(sources, { now, headYaw, headPos }) {
+        const res = xr.input.update(sources, { now, headYaw });
+        xr.hands = sources.some(s => s.hand);
+        const [x, y] = res.stick;
+        xrCmd = stickToCommand(x, y, driveSpeed);
+        for (const ev of res.events) {
+          if (ev === 'next') xr.sel = nextIndex(xr.sel, xr.menu.length);
+          else if (ev === 'do') xrDo(xr.menu[xr.sel]);
+        }
+        // A pose settles the duck for a moment before it plays, so "doing" is
+        // not cleared until the duck has been idle a little while.
+        if (!busy() && !studioApi.isPlaying() && performance.now() - (xr.doingAt || 0) > 1500) xr.doing = null;
+        const item = xr.menu[xr.sel];
+        caption.set(captionLines({
+          status: statusEl.textContent.trim(),
+          playing: xr.doing,
+          driving: describeDrive(cmdState),
+          selected: item ? item.label + (item.kind === 'pose' ? ' (your pose)' : '') : null,
+          hands: xr.hands,
+        }));
+        // A metre ahead and a little below eye level, following the head lazily.
+        xr.panelYaw = xr.panelYaw === null ? headYaw : followYaw(xr.panelYaw, headYaw);
+        xr.panelPos = [headPos[0] - Math.sin(xr.panelYaw) * 1.1, headPos[1] - 0.3,
+                       headPos[2] - Math.cos(xr.panelYaw) * 1.1];
+      }
       xrBtn.addEventListener('click', async () => {
         if (xrSession) { await xrSession.end(); return; }
         try {
+          if (!caption) caption = makeCaption(renderer.gl, wrap);
+          xr.input = makeXRInput();
+          xr.menu = buildMenu(ALL_MOVES, savedPoses());
+          xr.sel = 0; xr.doing = null; xr.panelYaw = null;
           xrSession = await startXR({
             gl: renderer.gl, mode: xrMode,
-            step: () => { /* the 50 Hz loop keeps running below */ },
+            // A headset may stop the page's own requestAnimationFrame while
+            // immersive, so the session's frame drives the physics instead.
+            // The session asks for the next frame before this one's physics
+            // has finished, so a frame still stepping is not started twice.
+            step: t => {
+              if (xr.running || !runFrame) return;
+              xr.running = true;
+              runFrame(t).finally(() => { xr.running = false; });
+            },
+            onInput: xrInput,
             onFrame: ({ view, proj, origin }) => {
               renderer.render(data, {
                 bg: [0, 0, 0], grid: [0, 0, 0], root: DUCK.freeQpos,
                 model, geomTypes: GEOM_TYPES, xr: { view, proj, origin },
               });
+              caption.draw(view, proj, xr.panelPos, xr.panelYaw ?? 0);
             },
-            onEnd: () => { xrSession = null; xrBtn.textContent = support.ar ? 'AR' : 'VR'; },
+            onEnd: () => { xrSession = null; xrCmd = null; xrBtn.textContent = support.ar ? 'AR' : 'VR'; },
           });
           xrBtn.textContent = 'exit';
         } catch (err) {
@@ -1312,12 +1384,13 @@ async function loadVariant(name) {
     // of that name shadowed it here.
     let acc = 0, last = performance.now(), stepping = false;
     const stepMs = 1000 / C.tickHz;
-    async function loop(now) {
-      // Everything inside is guarded. loop() is async, so a rejected await
-      // anywhere in it used to reject the whole promise and never reach the
-      // requestAnimationFrame at the bottom — one bad ONNX run stopped the
-      // physics AND the rendering, permanently and silently, somewhere the
-      // boot try/catch could not see it.
+    // One frame of work, shared by the page's loop and the XR session's.
+    // Everything inside is guarded. It is async, so a rejected await anywhere
+    // in it used to reject the whole promise and never reach the
+    // requestAnimationFrame at the bottom — one bad ONNX run stopped the
+    // physics AND the rendering, permanently and silently, somewhere the boot
+    // try/catch could not see it.
+    runFrame = async now => {
       try {
         acc += Math.min(now - last, 100); last = now;
         padCmd = pad ? pad.poll(now) : null;
@@ -1337,6 +1410,11 @@ async function loadVariant(name) {
         console.error('frame failed', err);
         statusEl.textContent = 'a frame failed: ' + (err && err.message ? err.message : err);
       }
+    };
+    async function loop(now) {
+      // While immersive, the session's own frame calls runFrame; running it
+      // here too would step the physics twice wherever both loops keep going.
+      if (!xrSession) await runFrame(now);
       requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);
