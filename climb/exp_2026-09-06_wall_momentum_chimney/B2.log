@@ -1,0 +1,14 @@
+handoff {"spawn":{"x":0.03312566098402037,"y":1.315111470873454,"z":0.11645192716468279},"free":[0,0,0,0,0,0],"z0Settle":0.11636553925444525}
+{"variant":"asis","vx":0,"kCore":1,"kCoreStable":1,"meanReward":4.294,"honest":"001000000","maxZ_mm":130.7,"maxZ_cells_mm":"121/131/166/128/124/130/131/124/122","maxX_mm":182.4,"maxAbsDY_mm":83.1,"upFrac":0.67,"maxTq":0.6405}
+{"variant":"asis","vx":0.15,"kCore":1,"kCoreStable":1,"meanReward":3.805,"honest":"100000000","maxZ_mm":131.1,"maxZ_cells_mm":"166/124/121/129/149/121/124/124/121","maxX_mm":155.3,"maxAbsDY_mm":104.9,"upFrac":0.63,"maxTq":0.6405}
+{"variant":"asis","vx":0.3,"kCore":0,"kCoreStable":0,"meanReward":3.861,"honest":"000000000","maxZ_mm":124.3,"maxZ_cells_mm":"130/136/121/120/124/119/125/124/120","maxX_mm":153.1,"maxAbsDY_mm":91.5,"upFrac":0.8,"maxTq":0.6405}
+{"variant":"asis","vx":0.6,"kCore":0,"kCoreStable":0,"meanReward":3.343,"honest":"000000000","maxZ_mm":125.8,"maxZ_cells_mm":"121/124/128/132/139/122/121/124/121","maxX_mm":133.9,"maxAbsDY_mm":122.8,"upFrac":0.57,"maxTq":0.6405}
+{"variant":"asis","vx":1,"kCore":0,"kCoreStable":0,"meanReward":4.086,"honest":"000000000","maxZ_mm":126,"maxZ_cells_mm":"122/124/123/126/124/132/130/128/125","maxX_mm":154.3,"maxAbsDY_mm":83.8,"upFrac":0.58,"maxTq":0.6405}
+{"variant":"asis","vx":2,"kCore":0,"kCoreStable":0,"meanReward":3.699,"honest":"000000000","maxZ_mm":126,"maxZ_cells_mm":"120/133/127/128/125/120/123/130/129","maxX_mm":181,"maxAbsDY_mm":137.4,"upFrac":0.63,"maxTq":0.6405}
+{"variant":"now","vx":0,"kCore":1,"kCoreStable":1,"meanReward":4.88,"honest":"000001000","maxZ_mm":133.5,"maxZ_cells_mm":"125/124/136/128/124/184/127/124/128","maxX_mm":192.1,"maxAbsDY_mm":61.1,"upFrac":0.67,"maxTq":0.6405}
+{"variant":"now","vx":0.15,"kCore":0,"kCoreStable":0,"meanReward":3.858,"honest":"000000000","maxZ_mm":126.5,"maxZ_cells_mm":"123/124/122/123/124/132/126/127/138","maxX_mm":148.2,"maxAbsDY_mm":106.5,"upFrac":0.72,"maxTq":0.6405}
+{"variant":"now","vx":0.3,"kCore":0,"kCoreStable":0,"meanReward":4.56,"honest":"000000000","maxZ_mm":124.5,"maxZ_cells_mm":"130/124/124/124/124/124/124/124/124","maxX_mm":148.5,"maxAbsDY_mm":90.8,"upFrac":0.66,"maxTq":0.6405}
+{"variant":"now","vx":0.6,"kCore":0,"kCoreStable":0,"meanReward":3.891,"honest":"000000000","maxZ_mm":122,"maxZ_cells_mm":"117/124/119/121/124/122/122/124/124","maxX_mm":117.9,"maxAbsDY_mm":77.9,"upFrac":0.51,"maxTq":0.6405}
+{"variant":"now","vx":1,"kCore":0,"kCoreStable":0,"meanReward":3.251,"honest":"000000000","maxZ_mm":133.2,"maxZ_cells_mm":"140/124/119/132/181/126/130/126/122","maxX_mm":158.4,"maxAbsDY_mm":104.3,"upFrac":0.44,"maxTq":0.6405}
+{"variant":"now","vx":2,"kCore":0,"kCoreStable":0,"meanReward":2.777,"honest":"000000000","maxZ_mm":127.1,"maxZ_cells_mm":"135/125/119/122/124/131/128/132/129","maxX_mm":189.8,"maxAbsDY_mm":175.6,"upFrac":0.4,"maxTq":0.6405}
+DONE B2

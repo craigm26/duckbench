@@ -467,6 +467,30 @@ check('the round-6 judge declares the corpus admissible', r6j.admissible, true, 
 
 // ---------------------------------------------------------------- report
 const W = Math.max(...rows.map(r => r.label.length));
+
+// =================================================== variants/neck40 (2026-09-07) — a different plant
+const VR = f => JSON.parse(fs.readFileSync(path.join(HERE, 'variants', 'neck40', 'results', f), 'utf8'));
+const n40 = VR('r6_ceiling-results.json'), n40r1 = VR('round1/r6_ceiling-results.json');
+const necks = Object.fromEntries([50, 45, 35, 30, 20].map(mm => [mm, VR(`other_necks/neck${mm}_r6_ceiling-results.json`)]));
+check('neck40 best move f6d989d344a1', n40.best.move, 'f6d989d344a1', 'variants/neck40/results/r6_ceiling-results.json best');
+check('neck40 ceilingCore 6 of 9', n40.best.ceilingCore, 6, 'variants/neck40/results/r6_ceiling-results.json best');
+check('neck40 kCore 5 / kCoreStable 5', [n40.best.kCore, n40.best.kCoreStable], [5, 5], 'variants/neck40/results/r6_ceiling-results.json best');
+check('neck40 maxTq pinned at the ceiling', n40.best.maxTq, 0.6405, 'variants/neck40/results/r6_ceiling-results.json best');
+check('neck40 round 1 (equal budget) ceilingCore 6', n40r1.bestCeilingCore, 6, 'variants/neck40/results/round1/r6_ceiling-results.json');
+check('equal-budget ceilings: 50 -> 5 (incumbent), 45 -> 4, 35 -> 5, 30 -> 5, 20 -> 3',
+      [50, 45, 35, 30, 20].map(mm => necks[mm].bestCeilingCore), [5, 4, 5, 5, 3], 'variants/neck40/results/other_necks/');
+check('stock plant control: best is the warm-start vault itself', necks[50].best.move, '4b9110c448ec', 'other_necks/neck50_r6_ceiling-results.json best');
+const L50 = VR('limits_stock_vaults_on_neck50.json'), L40b = VR('limits_neck40_best.json');
+check('stock trace parity 9/9 on both files', L50.files.map(f => f.parityCells), ['9/9 EXACT', '9/9 EXACT'], 'limits_stock_vaults_on_neck50.json');
+checkNear('stock vault: longest neck lever 89.3 mm', L50.files[0].summary.neckLeverH_mm_max, 89.3, 0.1, 'limits_stock_vaults_on_neck50.json');
+check('stock vault: neck at its cap 4-9 % of push-off ticks', L50.files.map(f => f.summary.meanTorqueCeilingFrac_pushOff.neckPitch <= 0.09 && f.summary.meanTorqueCeilingFrac_pushOff.neckPitch >= 0.035), [true, true], 'limits_stock_vaults_on_neck50.json');
+check('stock vault: hips at their cap 45-46 %', L50.files.map(f => Math.round(f.summary.meanTorqueCeilingFrac_pushOff.hipPitch * 100)), [45, 46], 'limits_stock_vaults_on_neck50.json');
+check('neck40 best trace parity 9/9', L40b.files[0].parityCells, '9/9 EXACT', 'limits_neck40_best.json');
+check('neck40 best ceilingCore 6 in the trace too', L40b.files[0].summary.ceilingCore, 6, 'limits_neck40_best.json');
+checkNear('neck40 best: longest neck lever 77.5 mm', L40b.files[0].summary.neckLeverH_mm_max, 77.5, 0.1, 'limits_neck40_best.json');
+checkNear('neck40 best: neck at its cap 1 % of push-off', L40b.files[0].summary.meanTorqueCeilingFrac_pushOff.neckPitch, 0.011, 0.005, 'limits_neck40_best.json');
+check('neck40 best: misses are two 70 mm cells and the slippery high-drop 50 mm cell', L40b.files[0].rows.filter(r => !r.over95).map(r => [r.rise_mm, r.fmul]), [[50, 0.7], [70, 1], [70, 0.7]], 'limits_neck40_best.json');
+
 for (const r of rows) {
   console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.label.padEnd(W)}  ${r.ok ? '' : `got ${r.got} want ${r.want}  `}[${r.src}]`);
 }

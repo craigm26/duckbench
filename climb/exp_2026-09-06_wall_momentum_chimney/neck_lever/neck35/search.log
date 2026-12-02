@@ -1,0 +1,121 @@
+[   0s] R6 CEILING. rise 60 mm only. bar 95 mm (NOT moved). pop 24, elite 5, sig0 0.03, sigMin 0.008, sigMax 0.075, seed 6000, budget 1500s
+[   0s] grid: rise 50/60/70 mm x plants 0.12/x1 0.13/x0.7 0.125/x1.3
+[  15s] A warm-start (best_r3_vault_60mm.json, 4b9110c448ec): ceil=0/9 obj=0.0614 kCore=0/9 kStab=0/9 tq=0.6405 pen=-11.47mm peaks[70.0 69.9 80.1 60.9 61.2 60.2 50.0 49.9 50.2]
+[  41s] A gen1 IMPROVE ceil=0/9 obj=0.0662 kCore=0/9 kStab=0/9 tq=0.6405 pen=-11.38mm 9c69260bd4f7 peaks[71.5 71.0 72.5 93.8 61.0 64.1 59.4 51.0 51.6]
+[  46s] A gen1: full=1/24 sig=0.0225 elite [0.066 0.066] | best ceil=0/9 obj=0.0662 | maxCeilSeen=0 | evals=25 full=2 distinct=2
+[  63s] A gen2: full=0/24 sig=0.0169 elite [0.066] | best ceil=0/9 obj=0.0662 | maxCeilSeen=0 | evals=49 full=2 distinct=2
+[ 108s] A gen3: full=1/24 sig=0.0127 elite [0.066 0.064] | best ceil=0/9 obj=0.0662 | maxCeilSeen=0 | evals=73 full=3 distinct=3
+[ 141s] A gen4: full=0/24 sig=0.0095 elite [0.066] | best ceil=0/9 obj=0.0662 | maxCeilSeen=0 | evals=97 full=3 distinct=3
+[ 175s] A gen5: full=1/24 sig=0.0080 elite [0.066 0.063] | best ceil=0/9 obj=0.0662 | maxCeilSeen=0 | evals=121 full=4 distinct=4
+[ 208s] A gen6: full=0/24 sig=0.0080 elite [0.066] | best ceil=0/9 obj=0.0662 | maxCeilSeen=0 | evals=145 full=4 distinct=4
+[ 229s] A gen7: full=0/24 sig=0.0080 elite [0.066] | best ceil=0/9 obj=0.0662 | maxCeilSeen=0 | evals=169 full=4 distinct=4
+[ 247s] A gen8: full=0/24 sig=0.0080 elite [0.066] | best ceil=0/9 obj=0.0662 | maxCeilSeen=0 | evals=193 full=4 distinct=4
+[ 275s] A gen9: full=0/24 sig=0.0080 elite [0.066] | best ceil=0/9 obj=0.0662 | maxCeilSeen=0 | evals=217 full=4 distinct=4
+[ 295s] A gen10 IMPROVE ceil=0/9 obj=0.0692 kCore=0/9 kStab=0/9 tq=0.6405 pen=-9.48mm 2fb1aa8b680f peaks[78.9 72.5 69.8 94.6 72.7 68.1 65.1 51.2 49.8]
+[ 300s] A gen10: full=1/24 sig=0.0080 elite [0.069 0.069] | best ceil=0/9 obj=0.0692 | maxCeilSeen=0 | evals=241 full=5 distinct=5
+[ 312s] A gen11 IMPROVE ceil=2/9 obj=2.0747 kCore=1/9 kStab=1/9 tq=0.6405 pen=-11.61mm 009c055e18ea peaks[70.5 71.2 72.5 107.8 71.8 59.1 50.4 121.1 48.6]
+[ 340s] A gen11 IMPROVE ceil=3/9 obj=3.0804 kCore=2/9 kStab=2/9 tq=0.6405 pen=-9.54mm ecb121780593 peaks[119.7 77.0 68.7 122.7 60.5 58.7 120.6 50.5 48.7]
+[ 345s] A gen11: full=2/24 sig=0.0080 elite [3.080 3.080 2.075] | best ceil=3/9 obj=3.0804 | maxCeilSeen=3 | evals=265 full=7 distinct=7
+[ 376s] A gen12: full=1/24 sig=0.0080 elite [3.080 0.068] | best ceil=3/9 obj=3.0804 | maxCeilSeen=3 | evals=289 full=8 distinct=8
+[ 390s] A gen13: full=0/24 sig=0.0080 elite [3.080] | best ceil=3/9 obj=3.0804 | maxCeilSeen=3 | evals=313 full=8 distinct=8
+[ 416s] A gen14: full=0/24 sig=0.0080 elite [3.080] | best ceil=3/9 obj=3.0804 | maxCeilSeen=3 | evals=337 full=8 distinct=8
+[ 451s] A gen15: full=1/24 sig=0.0080 elite [3.080 1.073] | best ceil=3/9 obj=3.0804 | maxCeilSeen=3 | evals=361 full=9 distinct=9
+[ 482s] A gen16: full=0/24 sig=0.0080 elite [3.080] | best ceil=3/9 obj=3.0804 | maxCeilSeen=3 | evals=385 full=9 distinct=9
+[ 513s] A gen17: full=1/24 sig=0.0080 elite [3.080 0.064] | best ceil=3/9 obj=3.0804 | maxCeilSeen=3 | evals=409 full=10 distinct=10
+[ 562s] A gen18: full=1/24 sig=0.0080 elite [3.080 1.076] | best ceil=3/9 obj=3.0804 | maxCeilSeen=3 | evals=433 full=11 distinct=11
+[ 595s] A gen19: full=1/24 sig=0.0080 elite [3.080 2.070] | best ceil=3/9 obj=3.0804 | maxCeilSeen=3 | evals=457 full=12 distinct=12
+[ 617s] A gen20: full=0/24 sig=0.0080 elite [3.080] | best ceil=3/9 obj=3.0804 | maxCeilSeen=3 | evals=481 full=12 distinct=12
+[ 651s] A gen21: full=1/24 sig=0.0080 elite [3.080 0.063] | best ceil=3/9 obj=3.0804 | maxCeilSeen=3 | evals=505 full=13 distinct=13
+[ 696s] A gen22: full=1/24 sig=0.0080 elite [3.080 1.069] | best ceil=3/9 obj=3.0804 | maxCeilSeen=3 | evals=529 full=14 distinct=14
+[ 742s] A gen23: full=1/24 sig=0.0080 elite [3.080 1.070] | best ceil=3/9 obj=3.0804 | maxCeilSeen=3 | evals=553 full=15 distinct=15
+[ 770s] A gen24: full=1/24 sig=0.0080 elite [3.080 1.067] | best ceil=3/9 obj=3.0804 | maxCeilSeen=3 | evals=577 full=16 distinct=16
+[ 823s] A gen25: full=3/24 sig=0.0080 elite [3.080 1.072 0.072 0.064] | best ceil=3/9 obj=3.0804 | maxCeilSeen=3 | evals=601 full=19 distinct=19
+[ 864s] A gen26: full=2/24 sig=0.0080 elite [3.080 2.080 1.081] | best ceil=3/9 obj=3.0804 | maxCeilSeen=3 | evals=625 full=21 distinct=21
+[ 886s] A gen27: full=0/24 sig=0.0080 elite [3.080] | best ceil=3/9 obj=3.0804 | maxCeilSeen=3 | evals=649 full=21 distinct=21
+[ 901s] A gen28: full=0/12 sig=0.0080 elite [3.080] | best ceil=3/9 obj=3.0804 | maxCeilSeen=3 | evals=661 full=21 distinct=21
+[ 913s] B warm-start (best_r5_servo_60mm.json, 4b9110c448ec): ceil=0/9 obj=0.0614 kCore=0/9 kStab=0/9 tq=0.6405 pen=-11.47mm peaks[70.0 69.9 80.1 60.9 61.2 60.2 50.0 49.9 50.2]
+[ 946s] B gen1: full=0/24 sig=0.0225 elite [0.061] | best ceil=0/9 obj=0.0614 | maxCeilSeen=3 | evals=686 full=22 distinct=21
+[ 980s] B gen2: full=0/24 sig=0.0169 elite [0.061] | best ceil=0/9 obj=0.0614 | maxCeilSeen=3 | evals=710 full=22 distinct=21
+[1004s] B gen3: full=0/24 sig=0.0127 elite [0.061] | best ceil=0/9 obj=0.0614 | maxCeilSeen=3 | evals=734 full=22 distinct=21
+[1027s] B gen4: full=0/24 sig=0.0095 elite [0.061] | best ceil=0/9 obj=0.0614 | maxCeilSeen=3 | evals=758 full=22 distinct=21
+[1040s] B gen5: full=0/24 sig=0.0080 elite [0.061] | best ceil=0/9 obj=0.0614 | maxCeilSeen=3 | evals=782 full=22 distinct=21
+[1049s] B gen6 IMPROVE ceil=2/9 obj=2.0728 kCore=1/9 kStab=1/9 tq=0.6405 pen=-10.36mm 002c5d4d8d8e peaks[118.7 73.4 77.7 96.2 63.4 62.8 52.4 53.4 57.3]
+[1062s] B gen6 IMPROVE ceil=2/9 obj=2.0780 kCore=0/9 kStab=0/9 tq=0.6405 pen=-8.62mm 06d3b42d83a3 peaks[73.3 70.6 88.0 113.5 79.5 64.5 54.2 104.1 53.9]
+[1072s] B gen6: full=2/24 sig=0.0080 elite [2.078 2.078 2.073] | best ceil=2/9 obj=2.0780 | maxCeilSeen=3 | evals=806 full=24 distinct=23
+[1111s] B gen7: full=2/24 sig=0.0080 elite [2.078 2.077 0.066] | best ceil=2/9 obj=2.0780 | maxCeilSeen=3 | evals=830 full=26 distinct=25
+[1118s] B gen8 IMPROVE ceil=2/9 obj=2.0784 kCore=0/9 kStab=0/9 tq=0.6405 pen=-8.07mm d3e2e0993b9f peaks[96.8 87.3 85.9 83.7 96.7 71.3 61.3 67.9 54.3]
+[1145s] B gen8: full=3/24 sig=0.0080 elite [2.078 2.078 2.076 0.071] | best ceil=2/9 obj=2.0784 | maxCeilSeen=3 | evals=854 full=29 distinct=28
+[1156s] B gen9 IMPROVE ceil=2/9 obj=2.0821 kCore=1/9 kStab=1/9 tq=0.6405 pen=-11.15mm 2de7dd3f9c75 peaks[85.3 103.8 120.8 92.2 81.9 85.4 54.3 60.7 55.3]
+[1233s] B gen9 IMPROVE ceil=3/9 obj=3.0810 kCore=3/9 kStab=3/9 tq=0.6405 pen=-9.63mm 378fbedc04bc peaks[119.0 71.2 72.7 122.3 62.1 118.7 53.3 52.7 59.4]
+[1243s] B gen9 IMPROVE ceil=3/9 obj=3.0828 kCore=1/9 kStab=1/9 tq=0.6405 pen=-11.91mm 84dd264711b2 peaks[80.6 77.8 95.6 119.3 118.5 92.4 54.8 53.2 53.4]
+[1270s] B gen9: full=9/24 sig=0.0092 elite [3.083 3.083 3.081 2.082 2.081] | best ceil=3/9 obj=3.0828 | maxCeilSeen=3 | evals=878 full=38 distinct=37
+[1324s] B gen10 IMPROVE ceil=3/9 obj=3.0841 kCore=3/9 kStab=3/9 tq=0.6405 pen=-9.35mm db0d06c9dce0 peaks[121.7 73.0 119.1 86.9 62.3 118.3 70.8 52.3 54.6]
+[1339s] B gen10 IMPROVE ceil=5/9 obj=5.0922 kCore=4/9 kStab=4/9 tq=0.6405 pen=-9.24mm c37f9d0418ca peaks[118.8 119.1 106.2 118.9 70.6 121.0 57.3 61.6 57.7]
+[1359s] B gen10: full=5/24 sig=0.0092 elite [5.092 5.092 3.084 3.082 2.077] | best ceil=5/9 obj=5.0922 | maxCeilSeen=5 | evals=902 full=43 distinct=42
+[1384s] B gen11: full=2/24 sig=0.0080 elite [5.092 2.076 1.072] | best ceil=5/9 obj=5.0922 | maxCeilSeen=5 | evals=926 full=45 distinct=44
+[1463s] B gen12: full=7/24 sig=0.0080 elite [5.092 4.086 4.083 2.083 2.076] | best ceil=5/9 obj=5.0922 | maxCeilSeen=5 | evals=950 full=52 distinct=51
+[1500s] B gen13: full=3/24 sig=0.0080 elite [5.092 3.079 2.079 2.074] | best ceil=5/9 obj=5.0922 | maxCeilSeen=5 | evals=974 full=55 distinct=54
+[1500s] B gen14: full=0/1 sig=0.0080 elite [5.092] | best ceil=5/9 obj=5.0922 | maxCeilSeen=5 | evals=975 full=55 distinct=54
+[1500s] DONE. gens=42 evals=975 full9=55 distinct=54 wall=1500s
+
+=== EVERY DISTINCT MOVE, sorted by ceilingCore ===
+  ceil  objective  kCore kStab  move          maxTq   minPen(mm)  satFrac  peak trunk above tread, core 9 (mm)
+   5/9     5.0922   4/9    4/9  c37f9d0418ca  0.6405      -9.24  0.1864  [ 118.8  119.1  106.2  118.9   70.6    121   57.3   61.6   57.7]
+   4/9     4.0862   1/9    1/9  4e8da47fa79e  0.6405     -10.84  0.2220  [ 119.5   71.6   98.3    109  120.4     83   69.6   52.5   52.2]
+   4/9     4.0833   1/9    1/9  add026eb4f57  0.6405      -9.38  0.2194  [   103   99.2   78.2  117.9   70.1     73   96.3   52.6   59.2]
+   3/9     3.0841   3/9    3/9  db0d06c9dce0  0.6405      -9.35  0.1661  [ 121.7     73  119.1   86.9   62.3  118.3   70.8   52.3   54.6]
+   3/9     3.0828   1/9    1/9  84dd264711b2  0.6405     -11.91  0.1922  [  80.6   77.8   95.6  119.3  118.5   92.4   54.8   53.2   53.4]
+   3/9     3.0816   1/9    1/9  0a75375d78ad  0.6405      -9.35  0.2014  [  99.6   73.5     84  108.2   72.3  121.5   53.5     70   53.7]
+   3/9     3.0810   3/9    3/9  378fbedc04bc  0.6405      -9.63  0.1682  [   119   71.2   72.7  122.3   62.1  118.7   53.3   52.7   59.4]
+   3/9     3.0804   2/9    2/9  ecb121780593  0.6405      -9.54  0.1759  [ 119.7     77   68.7  122.7   60.5   58.7  120.6   50.5   48.7]
+   3/9     3.0788   1/9    1/9  165c3a9ee04c  0.6405     -11.74  0.1980  [ 115.8   86.2  104.4   95.9   63.6   73.3   56.8   53.9   59.7]
+   2/9     2.0832   2/9    2/9  4bfaadc3c7e2  0.6405      -9.25  0.1846  [    86   73.5  115.4   83.5  119.5   76.8   80.7   60.2   53.5]
+   2/9     2.0821   1/9    1/9  2de7dd3f9c75  0.6405     -11.15  0.1962  [  85.3  103.8  120.8   92.2   81.9   85.4   54.3   60.7   55.3]
+   2/9     2.0806   1/9    1/9  3bb23b3936c6  0.6405      -9.93  0.1939  [  92.9   84.6   81.2   90.9   98.8    116   54.3   51.9   54.4]
+   2/9     2.0796   0/9    0/9  c13c5937b5bb  0.6405      -9.39  0.1282  [    98  116.6   79.7   87.1   77.8   71.7   62.4   61.3   62.2]
+   2/9     2.0792   1/9    1/9  c2e37e52e2e7  0.6405     -12.32  0.1776  [ 115.9   87.9   79.9  120.3   74.8   66.3   61.8   52.5   53.6]
+   2/9     2.0784   0/9    0/9  d3e2e0993b9f  0.6405      -8.07  0.2039  [  96.8   87.3   85.9   83.7   96.7   71.3   61.3   67.9   54.3]
+   2/9     2.0780   0/9    0/9  06d3b42d83a3  0.6405      -8.62  0.1790  [  73.3   70.6     88  113.5   79.5   64.5   54.2  104.1   53.9]
+   2/9     2.0775   2/9    1/9  c8f4a045a954  0.6405     -10.93  0.1798  [  82.3   71.5  120.2  118.1   80.2   65.2   53.3   53.1   53.9]
+   2/9     2.0772   2/9    2/9  ad00b7dae903  0.6405      -9.88  0.1763  [ 120.8   71.8   72.3  116.1     80   76.8   53.1   52.6   52.4]
+   2/9     2.0769   1/9    1/9  0f5dda2062b9  0.6405      -9.95  0.1987  [  97.7   72.4   93.2  116.2   75.1   61.7   59.2   55.4   60.8]
+   2/9     2.0763   2/9    2/9  54b7d0ebe44e  0.6405     -11.85  0.1722  [  75.6   74.5  118.6    117     67     65   56.1   54.7   57.9]
+   2/9     2.0760   2/9    2/9  80f9e0071db9  0.6405     -13.71  0.1770  [ 120.3   73.2   72.6  121.5     70   62.6   59.3     54   52.7]
+   2/9     2.0756   2/9    2/9  5ce9306e3966  0.6405      -9.48  0.1800  [ 119.5     71   91.4  120.1     61   63.3   51.8     51   51.6]
+   2/9     2.0747   1/9    1/9  009c055e18ea  0.6405     -11.61  0.2111  [  70.5   71.2   72.5  107.8   71.8   59.1   50.4  121.1   48.6]
+   2/9     2.0736   1/9    1/9  6ea4540c3181  0.6405     -12.23  0.2086  [ 119.6   80.8   95.3   80.7   62.3   60.8   56.5   54.3   52.4]
+   2/9     2.0728   1/9    1/9  002c5d4d8d8e  0.6405     -10.36  0.2074  [ 118.7   73.4   77.7   96.2   63.4   62.8   52.4   53.4   57.3]
+   2/9     2.0697   0/9    0/9  0dbb4a4b4cd5  0.6405      -8.15  0.2030  [  96.3     71   69.1  123.2     61   59.1   51.1     51   49.1]
+   1/9     1.0808   1/9    1/9  4909c7bcff45  0.6405     -11.21  0.1146  [    84   83.3   81.9  124.6   73.3   71.9     64   63.3   85.9]
+   1/9     1.0758   0/9    0/9  3b03ea2b74dc  0.6405     -10.79  0.1979  [  91.6   80.9   86.2   80.8   59.7   97.1   84.2   52.9   48.5]
+   1/9     1.0739   1/9    1/9  aa3a996300ed  0.6405     -13.81  0.1856  [  73.5   73.7   72.6  116.7   90.1   67.6   62.7   53.7   54.2]
+   1/9     1.0733   1/9    1/9  181f95a17d15  0.6405     -10.36  0.1903  [  78.5   70.1   67.8   81.6  123.3   65.5   62.2   65.2   48.9]
+   1/9     1.0729   0/9    0/9  9f30409e009b  0.6405      -9.04  0.1825  [    73   73.4   71.6     95   64.9  112.7   54.6   55.9   54.6]
+   1/9     1.0721   1/9    1/9  ded5889efe5f  0.6405     -11.49  0.2013  [  78.7   79.6   75.6  129.3   74.2   57.9   56.3   57.4   49.4]
+   1/9     1.0720   0/9    0/9  9b757d4f966c  0.6405      -9.42  0.2108  [ 101.2   72.2   77.7   80.6   65.2   75.6   55.1   64.3   55.8]
+   1/9     1.0718   1/9    1/9  d03ad0983742  0.6405      -8.37  0.1662  [  72.3   72.9   72.5   88.1   62.9  118.2   53.4   52.9   53.4]
+   1/9     1.0702   1/9    1/9  402e4d989c26  0.6405      -10.5  0.1696  [  72.2   72.4   72.5    122   64.5     63   52.6   60.4   53.8]
+   1/9     1.0700   0/9    0/9  dfa6b0fe1c98  0.6405      -10.1  0.1783  [  96.9     72   81.7   90.7   65.6   64.1   53.8   52.5   52.9]
+   1/9     1.0698   1/9    1/9  cdface72a6a9  0.6405      -7.68  0.1708  [  77.9     70   77.2  121.2     60   64.4   50.5     50   58.1]
+   1/9     1.0692   1/9    1/9  b327ad6e8ea1  0.6405      -8.76  0.1863  [  81.9   70.8   69.5  119.5   60.8   61.5   49.8   50.8   58.5]
+   1/9     1.0688   1/9    1/9  3a7a24acc754  0.6405      -11.6  0.1483  [  72.6   71.2   71.2  119.8   61.3   61.2   53.2   52.4   56.6]
+   1/9     1.0671   0/9    0/9  1a07a1444309  0.6405     -10.37  0.1745  [  71.6   71.3   95.9     83   61.5   63.2   53.2   52.7   51.4]
+   1/9     1.0668   0/9    0/9  f8f0c74b1cc6  0.6405      -9.33  0.2107  [  81.8   69.8   69.5     96   59.8   58.9   66.4   49.8   48.9]
+   0/9     0.0722   0/9    0/9  4ce46f2ab0d7  0.6405       -7.2  0.1832  [  81.2   75.7   85.9   83.7   71.1   77.8     65   60.9   48.9]
+   0/9     0.0713   0/9    0/9  4bcd982022a5  0.6405     -12.67  0.2071  [    81   72.7   82.6   82.3   68.5   70.6   68.1   52.7   63.5]
+   0/9     0.0708   0/9    0/9  440896b54a40  0.6405     -16.01  0.2020  [  94.7   71.4   73.6   90.2   71.2   63.5     66   52.8   53.7]
+   0/9     0.0692   0/9    0/9  2fb1aa8b680f  0.6405      -9.48  0.1701  [  78.9   72.5   69.8   94.6   72.7   68.1   65.1   51.2   49.8]
+   0/9     0.0676   0/9    0/9  d035ab39f136  0.6405      -9.86  0.1894  [  68.3   79.8   85.7   84.3   72.6   56.6   49.3   65.2   46.6]
+   0/9     0.0662   0/9    0/9  9c69260bd4f7  0.6405     -11.38  0.1989  [  71.5     71   72.5   93.8     61   64.1   59.4     51   51.6]
+   0/9     0.0661   0/9    0/9  968311232c3c  0.6405      -6.96  0.1571  [  84.9   71.7   73.5   83.7   61.7   62.2   53.1   51.7   52.2]
+   0/9     0.0642   0/9    0/9  ae366070bbb6  0.6405       -9.8  0.1937  [  73.4   71.7   70.6   82.9   61.7   61.4   53.4   51.7     51]
+   0/9     0.0640   0/9    0/9  6fa7833810c8  0.6405       -8.8  0.1688  [  71.8   69.5   67.8   88.4   59.5   60.8   61.1   49.5   47.8]
+   0/9     0.0639   0/9    0/9  01f4050f5c63  0.6405      -9.71  0.1756  [  69.9   69.6   67.8     94     59   57.8   49.9   48.9   58.5]
+   0/9     0.0632   0/9    0/9  b73416c502f0  0.6405      -8.22  0.1781  [  69.9     71   70.5   86.1     61   59.6   49.9     51   49.6]
+   0/9     0.0627   0/9    0/9  f022b13d8ad6  0.6405      -9.06  0.1736  [  71.3   70.8     70   80.2   60.8     60     50   50.8     50]
+   0/9     0.0614   0/9    0/9  4b9110c448ec  0.6405     -11.47  0.1751  [    70   69.9   80.1   60.9   61.2   60.2     50   49.9   50.2]
+
+  BEST ceilingCore over 54 distinct moves: 5 of 9.
+  KILL CONDITION (needs ceilingCore >= 7 of 9 at 60 mm): FAILED
+  published: climb/best_r6_ceilvault_60mm.json, climb/best_r6_ceilvaultB_60mm.json, climb/best_r6_ceilvaultC_60mm.json
+  wrote climb/r6_ceiling-results.json

@@ -28,3 +28,6 @@ sim/uploads/
 
 # did-it-work: Python caches
 diditwork/**/__pycache__/
+
+# Policies uploaded through the running bench service (runtime data, not source)
+sim/uploaded-*

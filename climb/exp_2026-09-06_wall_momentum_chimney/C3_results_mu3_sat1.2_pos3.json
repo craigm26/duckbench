@@ -1,0 +1,131 @@
+{
+  "generated": "2026-09-07T06:09:17.463Z",
+  "rows": [
+    {
+      "gap_mm": 170,
+      "rollSpawn": 0.2,
+      "rollTarget": 0.38397243543875337,
+      "ext": 0,
+      "slab": true,
+      "spawnZ_mm": 166,
+      "zEnd_mm": 73,
+      "feetZ_mm": [
+        15,
+        15
+      ],
+      "rollL_rad": 0.806,
+      "bothFaces_ticks": 0,
+      "above90_ticks": 6,
+      "of": 150,
+      "maxRollF_Nm": 0.744,
+      "minWorstFaceGap_mm": 50,
+      "HANGS": false,
+      "z_trace": "73>73>73>73>73>73"
+    },
+    {
+      "gap_mm": 190,
+      "rollSpawn": 0.2,
+      "rollTarget": 0.38397243543875337,
+      "ext": 0,
+      "slab": true,
+      "spawnZ_mm": 166,
+      "zEnd_mm": 72,
+      "feetZ_mm": [
+        15,
+        15
+      ],
+      "rollL_rad": 0.806,
+      "bothFaces_ticks": 0,
+      "above90_ticks": 6,
+      "of": 150,
+      "maxRollF_Nm": 0.738,
+      "minWorstFaceGap_mm": 50,
+      "HANGS": false,
+      "z_trace": "72>72>72>72>72>72"
+    },
+    {
+      "gap_mm": 210,
+      "rollSpawn": 0.2,
+      "rollTarget": 0.38397243543875337,
+      "ext": 0,
+      "slab": true,
+      "spawnZ_mm": 166,
+      "zEnd_mm": 72,
+      "feetZ_mm": [
+        15,
+        15
+      ],
+      "rollL_rad": 0.806,
+      "bothFaces_ticks": 0,
+      "above90_ticks": 6,
+      "of": 150,
+      "maxRollF_Nm": 0.738,
+      "minWorstFaceGap_mm": 50,
+      "HANGS": false,
+      "z_trace": "72>72>72>72>72>72"
+    },
+    {
+      "gap_mm": 230,
+      "rollSpawn": 0.2,
+      "rollTarget": 0.38397243543875337,
+      "ext": 0,
+      "slab": true,
+      "spawnZ_mm": 166,
+      "zEnd_mm": 72,
+      "feetZ_mm": [
+        15,
+        15
+      ],
+      "rollL_rad": 0.806,
+      "bothFaces_ticks": 0,
+      "above90_ticks": 6,
+      "of": 150,
+      "maxRollF_Nm": 0.738,
+      "minWorstFaceGap_mm": 50,
+      "HANGS": false,
+      "z_trace": "73>72>72>72>72>72"
+    },
+    {
+      "gap_mm": 170,
+      "rollSpawn": 0.2,
+      "rollTarget": 0.38397243543875337,
+      "ext": 0,
+      "slab": false,
+      "spawnZ_mm": 166,
+      "zEnd_mm": 73,
+      "feetZ_mm": [
+        15,
+        15
+      ],
+      "rollL_rad": 0.806,
+      "bothFaces_ticks": 0,
+      "above90_ticks": 6,
+      "of": 150,
+      "maxRollF_Nm": 0.744,
+      "minWorstFaceGap_mm": 50,
+      "HANGS": false,
+      "z_trace": "73>73>73>73>73>73"
+    },
+    {
+      "gap_mm": 170,
+      "rollSpawn": 0.2,
+      "rollTarget": 0.2,
+      "ext": 0,
+      "slab": true,
+      "spawnZ_mm": 166,
+      "zEnd_mm": 72,
+      "feetZ_mm": [
+        15,
+        15
+      ],
+      "rollL_rad": 0.805,
+      "bothFaces_ticks": 0,
+      "above90_ticks": 6,
+      "of": 150,
+      "maxRollF_Nm": 0.645,
+      "minWorstFaceGap_mm": 50,
+      "HANGS": false,
+      "z_trace": "73>72>72>72>72>72"
+    }
+  ]
+}
