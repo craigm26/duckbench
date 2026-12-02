@@ -491,6 +491,11 @@ function init() {
   $('motionClear').addEventListener('click', () => { motion = []; paintMotion(); });
   $('view').parentElement.appendChild(handles);
   load(); paintList(); paintMotion(); initChat();
+  // A pose kept somewhere else on the page (the play modes' "Pose with your
+  // hands") lands in the same storage; this picks it up.
+  window.addEventListener('studio-poses-changed', () => { load(); paintList(); });
+  // The play modes' "Plan, then Go" can ghost the motion being built here.
+  window.__studioMotion = () => (motion.length ? track() : null);
   $('studioCard').hidden = false;
   (function frame() { placeHandles(); requestAnimationFrame(frame); })();
 }

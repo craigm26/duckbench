@@ -127,6 +127,24 @@
   .ctl-note{font-family:var(--mono);font-size:.64rem;line-height:1.45;color:var(--muted);
             margin:.45rem 0 0;text-wrap:pretty}
   .servos{border:1px solid var(--rule);border-radius:3px;padding:.5rem .7rem;background:var(--panel)}
+  /* play modes: the caption is the biggest thing in the card on purpose */
+  .duck-says{font-size:1rem;font-weight:600;line-height:1.35;margin:0 0 .5rem;padding:.45rem .55rem;
+             background:var(--ink);color:var(--paper);border-radius:3px;min-height:2.7em}
+  #playCard [hidden]{display:none !important}
+  #playCard .seq-bar{margin-top:.45rem}
+  #realDuck{margin-top:.45rem}
+  #talkBox{margin-top:.45rem;display:grid;gap:.4rem}
+  .talk-row{display:grid;grid-template-columns:1fr auto;gap:.35rem}
+  #talkText{font:inherit;font-size:.8rem;padding:.3rem .4rem;border:1px solid var(--rule);border-radius:3px;background:var(--paper);color:var(--ink);min-width:0}
+  #realDuck .mini[disabled]{opacity:.45;cursor:not-allowed}
+  canvas.picking{cursor:crosshair}
+  .howto details{border-top:1px solid var(--rule);padding:.6rem 0}
+  .howto summary{cursor:pointer;font-weight:600}
+  .howto ol,.howto ul{padding-left:1.3rem}
+  .howto li{margin:.25rem 0}
+  .cheat{border-collapse:collapse;font-size:.92rem;margin:.6rem 0}
+  .cheat th,.cheat td{border:1px solid var(--rule);padding:.35rem .5rem;text-align:left;vertical-align:top}
+  .ideas li b.built{color:var(--duck)}
   .servos summary{font-family:var(--mono);font-size:.68rem;color:var(--muted);cursor:pointer}
   .servos summary:hover{color:var(--duck)}
   .servos .ctl{margin-top:.55rem}
@@ -415,6 +433,42 @@
         <div class="keys" id="keys"></div>
       </section>
 
+      <section class="card" id="playCard">
+        <h3 class="card-h">Play and XR</h3>
+        <p class="duck-says" id="duckSays" role="status" aria-live="polite">The duck is standing.</p>
+        <div class="ctl" style="grid-template-columns:5.4rem 1fr">
+          <label for="playMode">Mode</label>
+          <select id="playMode"><option value="drive">Off: just drive</option></select>
+        </div>
+        <p class="ctl-note" id="playHint" style="text-align:left">Pick a mode to click on the floor in the picture. Off means the page drives as usual.</p>
+        <div class="seq-bar">
+          <button id="playConfirm" class="mini" hidden>Go</button>
+          <button id="playMotion" class="mini" hidden>ghost the Studio motion</button>
+          <button id="playDrop" class="mini" hidden>drop ball in front</button>
+          <button id="playClear" class="mini">clear</button>
+        </div>
+        <div id="talkBox" hidden>
+          <div class="talk-row">
+            <input id="talkText" type="text" placeholder="Say something to the duck" aria-label="Say something to the duck">
+            <button id="talkSay" class="mini">say it</button>
+          </div>
+          <div class="seq-bar" id="talkExamples" aria-label="Example sentences"></div>
+          <div class="seq-bar"><button id="talkListen" class="mini">listen (microphone)</button></div>
+          <p class="ctl-note" id="talkNoSpeech" style="text-align:left" hidden>This browser has no speech recognition. Type, or use the example sentences.</p>
+          <div class="ctl" style="grid-template-columns:5.4rem 1fr">
+            <label for="talkLevel">Reacts</label>
+            <select id="talkLevel"></select>
+          </div>
+          <label class="ctl-note" style="display:flex;gap:.4rem;text-align:left"><input type="checkbox" id="talkModel"> When the phrase table is unsure, also ask the chat model set up under Poses. Off unless you tick it; nothing is sent otherwise.</label>
+          <p class="ctl-note" style="text-align:left">A clear feeling gets a head pose after a 3 second countdown; Cancel stops it. A plain sentence gets nothing. Your own saved pose named hello, happy, excited, curious or sad is used first. Listening uses the browser's speech recognition, which in Chrome can send your voice to Google.</p>
+        </div>
+        <div id="realDuck" hidden>
+          <button class="mini" disabled aria-describedby="realDuckWhy">send to a real duck</button>
+          <p class="ctl-note" id="realDuckWhy" style="text-align:left">Not from here. This page is on https and a real duck answers plain http on your home network, which browsers block. Sending to a real duck is the official Microduck app's job.</p>
+        </div>
+        <p class="ctl-note" style="text-align:left"><a href="#xrhelp">Use it in XR, step by step</a> &middot; <a href="#wild">Wild ideas</a></p>
+      </section>
+
       <section class="card" id="studioCard" hidden>
         <h3 class="card-h">Poses</h3>
         <div class="seq-bar">
@@ -642,6 +696,147 @@
     </div>
     <p class="note" style="margin-top:1.5rem;max-width:var(--measure)">Recorded against the simulation clock rather than the wall clock. Screenshotting blocks the animation frame that drives the physics, so capturing as fast as possible advances the duck almost not at all &mdash; an earlier set of these showed a duck standing still through moves it had actually completed.</p>
   </div>
+</div>
+
+<div class="wrap howto">
+
+  <section id="xrhelp">
+    <p class="label">Headsets and phones</p>
+    <h2>Use it in XR</h2>
+    <p>Everything on this page also works inside a headset: the practice duck stands on your real floor (AR) or on a virtual one (VR), and you drive it, pose it and play with it using your hands or controllers. A caption panel floats in front of you and says, in text, everything the duck is doing. None of this reaches a real duck; that needs the official Microduck app or a desktop or native app on your home network.</p>
+    <p>Nothing here has been tried in a real headset yet. The steps below are what each browser documents. If something does not match, the caption panel and the status line will say what the page saw.</p>
+
+    <h3>Controls at a glance</h3>
+    <table class="cheat">
+      <tr><th></th><th>Hands</th><th>Controllers</th><th>On this page</th></tr>
+      <tr><td>Walk and turn</td><td>Pinch and move your hand forward, back or sideways</td><td>Thumbstick</td><td>Arrow keys, WASD, on-screen stick</td></tr>
+      <tr><td>Next mode or item</td><td>Quick pinch, left hand</td><td>Left trigger</td><td>The Mode list</td></tr>
+      <tr><td>Do it (at the spot you point at)</td><td>Quick pinch, right hand</td><td>Right trigger</td><td>Click the floor in the picture</td></tr>
+      <tr><td>Confirm (Go, Close, Kick, Start, Cancel)</td><td>Hold a pinch still for about a second</td><td>Grip button</td><td>The button under the Mode list</td></tr>
+      <tr><td>Point at the floor</td><td>Right hand ray</td><td>Right controller ray</td><td>Mouse</td></tr>
+    </table>
+    <p>The first item in the headset list is <b>Controls help</b>, which shows this sheet on the caption panel. Left pinch moves on through the modes (Send to a spot, Plan then Go, Pose with your hands, Safe area, Laser pointer, Ball, Talk to the duck, Race track), then your saved poses, then the moves.</p>
+
+    <h3>Talk to the duck</h3>
+    <p>The duck reacts to what is said. A sentence with a clear feeling in it (hello, happy, excited, curious, sad) gets a head pose; a plain sentence gets nothing. Before it reacts there is a 3 second countdown on the caption panel, and every reaction ends with one caption line saying what and why, for example: Your duck looked happy, because you said "good duck".</p>
+    <ol>
+      <li>Pick <b>Talk to the duck</b> (left pinch or left trigger until the caption says so).</li>
+      <li>Right pinch or right trigger, then say one sentence. The first time, the browser asks for the microphone; allow it. The words show on the caption panel as they are heard.</li>
+      <li>During the countdown, any pinch, trigger or grip cancels the reaction.</li>
+      <li>If the browser has no speech recognition, the caption says so, and each right pinch tries the next example sentence instead. On the page, the text box and the example buttons always work.</li>
+      <li>Listening uses the browser's own speech recognition. In Chrome that can send your voice to Google. Nothing else leaves the page unless you tick the box that lets the chat model you set up under Poses break a tie.</li>
+      <li>Known problems: speech recognition inside an immersive session has not been tried on any headset. Safari on Vision Pro may not offer it at all.</li>
+    </ol>
+
+    <h3>Step by step</h3>
+
+    <details open>
+      <summary>Samsung Galaxy XR and other Android XR headsets (Chrome)</summary>
+      <ol>
+        <li>Open Chrome in the headset and go to this page. Typing a URL is slow; sending the tab from Chrome on your phone or computer is quicker.</li>
+        <li>Wait until the duck is standing in the picture. Look at the <b>AR</b> button at the top right of the picture and pinch.</li>
+        <li>Chrome asks for permission to use 3D mapping and camera tracking, and may ask for hand tracking. Allow both. WebXR does not start without the first, and the hand controls need the second.</li>
+        <li>Look at the floor a metre or two ahead. The duck appears where your view first meets the floor. It stays there for the whole session; to put it somewhere else, exit and press AR again.</li>
+        <li>Hands: quick left pinch for the next mode or item, quick right pinch to do it, pinch and move your hand to walk, hold a pinch still to confirm. In the modes that use a spot, point your right hand at the floor first.</li>
+        <li>If you paired controllers, they work as described for Quest below.</li>
+        <li>To exit, use Android XR's own system gesture or button for leaving the immersive view. The page's exit button is out of reach inside the session.</li>
+        <li>Known problems: not tried on this headset yet. If the button says VR instead of AR, Chrome did not offer AR on this device.</li>
+      </ol>
+    </details>
+
+    <details>
+      <summary>Meta Quest 3, 3S and Pro (Meta Horizon Browser), and Quest 2</summary>
+      <ol>
+        <li>Open the Browser and go to this page.</li>
+        <li>Press <b>AR</b> at the top right of the picture with the trigger (or a pinch). Quest 2 also offers AR, with grey passthrough.</li>
+        <li>If the browser asks to use spatial data or your room setup, allow it. The floor placement needs it. A headset with no room setup may place the duck a short way in front of you instead.</li>
+        <li>Look at the floor to place the duck. It stays put for the session.</li>
+        <li>Controllers: thumbstick walks and turns. Right trigger does the selected thing at the spot you point at. Left trigger moves to the next mode or item. Grip confirms (Go, Close, Kick, Start).</li>
+        <li>Hands: the same as Android XR. Pinch with your thumb and index finger; the ray comes from your wrist.</li>
+        <li>To exit, press the Meta button on the right controller, or look at your palm and pinch to open the menu.</li>
+        <li>Known problems: not tried on a Quest yet.</li>
+      </ol>
+    </details>
+
+    <details>
+      <summary>Pico 4 and Pico 4 Ultra (Pico Browser)</summary>
+      <ol>
+        <li>Open the Pico Browser and go to this page.</li>
+        <li>Expect a <b>VR</b> button. AR passthrough sessions are not confirmed in the Pico Browser, so the duck stands on a virtual floor about 80 cm ahead of where you started.</li>
+        <li>Controllers work as on Quest. With hand tracking on, the pinches work as on Android XR.</li>
+        <li>To exit, press the Pico button on the right controller.</li>
+        <li>Known problems: not tried on a Pico. If no button appears, the browser offered no WebXR session.</li>
+      </ol>
+    </details>
+
+    <details>
+      <summary>Apple Vision Pro (Safari)</summary>
+      <ol>
+        <li>Open Safari and go to this page. Safari on visionOS supports WebXR immersive VR only. It has no AR passthrough session, so the duck stands in a virtual room, not your room.</li>
+        <li>Press <b>VR</b>. Some Safari versions wrongly report AR support; if the button says AR, press it anyway and the page falls back to VR.</li>
+        <li>If no button appears on an older visionOS, turn on WebXR in Settings, Apps, Safari, Advanced, Feature Flags.</li>
+        <li>Input is look and pinch: a pinch acts on what you look at. The same pinch rules apply (left hand next, right hand do it, hold to confirm, pinch and move to walk). There are no controllers.</li>
+        <li>To exit, press the Digital Crown.</li>
+        <li>Known problems: not tried on a Vision Pro. Whether Safari reports which hand pinched is unconfirmed; if it does not, every pinch is "do it".</li>
+      </ol>
+    </details>
+
+    <details>
+      <summary>Android phone (Chrome)</summary>
+      <ol>
+        <li>Open the page in Chrome. AR needs Google Play Services for AR, which most recent phones have.</li>
+        <li>Press <b>AR</b> and allow the camera.</li>
+        <li>Point the phone at the floor and move it slowly so it can find the floor. The duck appears where the middle of the screen meets the floor.</li>
+        <li>Tap the right half of the screen to do it, the left half for the next mode or item. Press and drag to walk. Press and hold still for about a second to confirm.</li>
+        <li>To exit, use the phone's Back gesture or button.</li>
+        <li>Known problems: the caption panel floats where your head was, so step back if it is too close.</li>
+      </ol>
+    </details>
+
+    <details>
+      <summary>Desktop Chrome, without a headset (Immersive Web Emulator)</summary>
+      <ol>
+        <li>Install Meta's Immersive Web Emulator extension from the Chrome Web Store.</li>
+        <li>Open this page, open DevTools, and pick the WebXR tab the extension adds. Choose a Quest 3, then reload the page.</li>
+        <li>Press the <b>AR</b> or <b>VR</b> button. Use the emulator's controller buttons (trigger, grip, thumbstick) and drag the controllers to point at the floor. Switch it to hands to try the pinches.</li>
+        <li>To exit, press the page's button again (it says exit).</li>
+      </ol>
+    </details>
+
+    <details>
+      <summary>iPhone and iPad (Safari)</summary>
+      <p>Safari on iPhone and iPad has no WebXR, so no AR or VR button appears. Everything else on this page works there, including the play modes with your finger on the picture. For AR on an iPhone, a native app is the path; Duck Studio is the one this project makes.</p>
+    </details>
+  </section>
+
+  <section id="wild">
+    <p class="label">For a toy robot</p>
+    <h2>Wild ideas</h2>
+    <p>A small robot duck does not have to be driven like a forklift. Some ideas for play, control and training. The ones marked <b class="built">built</b> are in the Play and XR card on this page, for the practice duck.</p>
+    <ul class="ideas">
+      <li><b class="built">built</b> Laser pointer. Point at the floor and hold; the duck chases the dot like a cat.</li>
+      <li><b class="built">built</b> A ball to kick. Put the ball down where you point, walk up, and kick with the foot on its side.</li>
+      <li><b class="built">built</b> Race track. Point out gates on your floor; drive through them in order for a lap time, with the best lap kept.</li>
+      <li><b class="built">built</b> Safe area. Draw a fence on the floor; the duck will not walk out of it.</li>
+      <li><b class="built">built</b> Pose with your hands. Turn your head and the duck's head turns; raise your hand and it lifts its neck. Keep the pose for later.</li>
+      <li><b class="built">built</b> The duck reacts to what you say. Say "good duck" and it looks happy, after a countdown you can cancel, with a caption saying why.</li>
+      <li><b class="built">built</b> Plan, then Go. A see-through duck walks the plan first, so you see it hit the chair leg before the real one does.</li>
+      <li>Mirror mode. The duck faces you and copies you: step left and it steps its left, nod and it nods.</li>
+      <li>Conduct it like an orchestra. The speed of your hand sets its walking tempo; a sharp downbeat is a stop.</li>
+      <li>Stomp to dance. Stomp a rhythm on the floor and it dances to the beat, with the beat shown as text.</li>
+      <li>Teach a move by acting it out. Do the move yourself with hand tracking on; it becomes keyframes the duck tries.</li>
+      <li>Hide and seek. With a room scan, the duck hides behind your real furniture and you find it.</li>
+      <li>Pet the duck. Move your hand slowly over its head and it wiggles.</li>
+      <li>It reacts when you clap, and the caption says it heard a clap, so it works for people who cannot hear the duck either.</li>
+      <li>Doorbell duck. When a sound you care about happens (the doorbell, a timer), the duck walks over to you and the caption says what it heard.</li>
+      <li>Follow the leader. Several ducks walk in a line behind the one you drive.</li>
+      <li>Treasure hunt. Coins appear on your real floor; drive the duck over them before the timer runs out.</li>
+      <li>Obstacle course from real things. The headset finds your books and shoes; the duck has to get round them.</li>
+      <li>Duck yoga. A ghost duck shows a pose; hold the same one with your hands to score.</li>
+      <li>Sleepy duck. When the room has been quiet for a while it sits down, and stands when you come back.</li>
+    </ul>
+  </section>
+
 </div>
 
 <div class="wrap">

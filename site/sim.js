@@ -17,6 +17,12 @@ import { yawOf } from './approach.js';
 import { makeRunner, stageFor, describe as describeStep } from './sequence.js';
 import { makePad, ACTIONS } from './gamepad.js';
 import { xrSupport, startXR } from './xr.js';
+import { makeXRInput, stickToCommand, wrap, followYaw } from './xrinput.mjs';
+import { makePlay } from './playmodes.js';
+import { confirmLabel, MODES, modeById } from './play.mjs';
+import { ask as chatAsk } from './chat.mjs';
+import { LEVELS, LEVEL_WORDS, EXAMPLES } from './reacts.mjs';
+import { makeCaption } from './xrcaption.js';
 
 // The two robots. Skates are a DIFFERENT MODEL, not a different policy: four
 // extra bodies on passive wheel joints, so the physics, the geometry and the
@@ -286,6 +292,152 @@ const studioApi = {
 };
 window.__studio = studioApi;
 
+// ── play modes, for playmodes.js ─────────────────────────────────────────
+// The ball is a real body in the scene (ball_free), parked until a mode puts
+// it down. Found by name against whichever model is loaded.
+let ballAt = null, ballModel = null;
+function ballJoint() {
+  if (ballModel === model) return ballAt;
+  ballModel = model; ballAt = null;
+  for (let j = 0; j < model.njnt; j++) {
+    if (model.jnt(j).name !== 'ball_free') continue;
+    const body = model.jnt_bodyid[j];
+    let r = 0.03;
+    for (let g = 0; g < model.ngeom; g++) if (model.geom_bodyid[g] === body) { r = model.geom_size[g * 3]; break; }
+    ballAt = { q: model.jnt_qposadr[j], v: model.jnt_dofadr[j], r };
+  }
+  return ballAt;
+}
+function moveLabel(id) {
+  if (id === 'studio') return 'a Studio motion';
+  const m = ALL_MOVES.find(i => i.id === id);
+  return m ? m.label : id;
+}
+const playHost = {
+  data: () => data, model: () => model, duck: () => DUCK,
+  newData: () => new mj.MjData(model),
+  forward: d => mj.mj_forward(model, d),
+  home: () => HOME.slice(), names: () => studioApi.names(), ranges: () => studioApi.ranges(),
+  allNames: () => studioApi.allNames(), allHome: () => studioApi.allHome(),
+  pose: () => pose(),
+  quat: () => { const f = DUCK.freeQpos; return [data.qpos[f+3], data.qpos[f+4], data.qpos[f+5], data.qpos[f+6]]; },
+  height: () => data.qpos[DUCK.freeQpos + 2],
+  cmd: () => cmdState, speed: () => driveSpeed,
+  doing: () => intent ? moveLabel(intent.id) : skill ? moveLabel(skill.intent.id) : null,
+  moves: () => ALL_MOVES,
+  request: id => { const m = ALL_MOVES.find(i => i.id === id); if (m) request(m); },
+  playTrack: frames => studioApi.play(frames, 1),
+  goto: (x, y, yaw, tol = TOL) => {
+    playTol = tol;
+    return playRunner.play([{ kind: 'goto', x, y, yaw, direct: tol.yaw >= Math.PI }]);
+  },
+  stopGoto: () => { if (playRunner.state === 'running') playRunner.stop(); autoCmd = null; },
+  gotoState: () => ({ state: playRunner.state, note: playRunner.note }),
+  setDrive: c => { playCmd = c; },
+  placeBall(x, y) {
+    const b = ballJoint();
+    if (!b) return false;
+    data.qpos[b.q] = x; data.qpos[b.q + 1] = y; data.qpos[b.q + 2] = b.r + 0.002;
+    data.qpos[b.q + 3] = 1; data.qpos[b.q + 4] = 0; data.qpos[b.q + 5] = 0; data.qpos[b.q + 6] = 0;
+    for (let i = 0; i < 6; i++) data.qvel[b.v + i] = 0;
+    mj.mj_forward(model, data);
+    return true;
+  },
+  ballPos() {
+    const b = ballJoint();
+    if (!b || data.qpos[b.q + 2] < -0.5) return null;
+    return [data.qpos[b.q], data.qpos[b.q + 1]];
+  },
+  onCaption: text => { const el = document.getElementById('duckSays'); if (el) el.textContent = text; },
+  onChange: () => { paintedPlay = ''; },
+  // The chat model, as the Poses chat is set up. playmodes.js only calls this
+  // when the person ticked the tiebreak box and a provider is configured.
+  askChat: (settings, system, said) => chatAsk(settings, system, [{ role: 'user', content: said }]),
+  // The browser's own speech recognition. In Chrome this can send the audio
+  // to the browser maker's servers; the page says so next to the button.
+  canListen: () => !!(window.SpeechRecognition || window.webkitSpeechRecognition),
+  listen: onPartial => new Promise((resolve, reject) => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const r = new SR();
+    r.lang = navigator.language || 'en-US';
+    r.interimResults = true;
+    r.maxAlternatives = 1;
+    let final = '';
+    r.onresult = e => {
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const t = e.results[i][0].transcript;
+        if (e.results[i].isFinal) final += t; else interim += t;
+      }
+      if (interim) onPartial?.(interim.trim());
+    };
+    r.onerror = e => reject(new Error(e.error === 'not-allowed' ? 'the microphone was not allowed' : e.error));
+    r.onend = () => resolve(final.trim());
+    r.start();
+  }),
+};
+
+function buildPlay() {
+  play = makePlay(playHost);
+  window.__play = play;
+  play.attachCanvas(cv, (x, y) => renderer.floorAt(x, y));
+  const sel = document.getElementById('playMode');
+  if (!sel) return;
+  for (const m of MODES) {
+    const o = document.createElement('option');
+    o.value = m.id; o.textContent = m.label;
+    sel.appendChild(o);
+  }
+  sel.addEventListener('change', () => play.setMode(sel.value));
+  document.getElementById('playConfirm').addEventListener('click', () => play.confirm());
+  document.getElementById('playClear').addEventListener('click', () => play.clear());
+  document.getElementById('playMotion').addEventListener('click', () => {
+    play.planMotion(window.__studioMotion ? window.__studioMotion() : null);
+  });
+  document.getElementById('playDrop').addEventListener('click', () => play.doAt(null));
+
+  // talk to the duck
+  const lvl = document.getElementById('talkLevel');
+  for (const l of LEVELS) { const o = document.createElement('option'); o.value = l; o.textContent = LEVEL_WORDS[l]; lvl.appendChild(o); }
+  lvl.value = play.level;
+  lvl.addEventListener('change', () => play.setLevel(lvl.value));
+  const text = document.getElementById('talkText');
+  const sayIt = () => { const t = text.value; text.value = ''; play.hear(t); };
+  document.getElementById('talkSay').addEventListener('click', sayIt);
+  text.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sayIt(); } });
+  const ex = document.getElementById('talkExamples');
+  for (const t of EXAMPLES) {
+    const b = document.createElement('button');
+    b.className = 'mini'; b.textContent = t;
+    b.addEventListener('click', () => play.hear(t));
+    ex.appendChild(b);
+  }
+  const listen = document.getElementById('talkListen');
+  if (playHost.canListen()) listen.addEventListener('click', () => play.listenOnce());
+  else { listen.hidden = true; document.getElementById('talkNoSpeech').hidden = false; }
+  document.getElementById('talkModel').addEventListener('change', e => play.setUseModel(e.target.checked));
+}
+
+let paintedPlay = '';
+function paintPlay() {
+  const sel = document.getElementById('playMode');
+  if (!sel) return;
+  const m = play.mode, label = play.confirmLabel();
+  const key = m + '|' + label;
+  if (key === paintedPlay) return;
+  paintedPlay = key;
+  sel.value = m;
+  const mode = modeById(m);
+  document.getElementById('playHint').textContent = mode ? mode.flat : 'Pick a mode to click on the floor in the picture. Off means the page drives as usual.';
+  const c = document.getElementById('playConfirm');
+  c.hidden = !label; c.textContent = label || '';
+  document.getElementById('playMotion').hidden = m !== 'plan';
+  document.getElementById('realDuck').hidden = m !== 'plan';
+  document.getElementById('playDrop').hidden = m !== 'ball';
+  document.getElementById('talkBox').hidden = m !== 'talk';
+  cv.classList.toggle('picking', m !== 'drive' && m !== 'help');
+}
+
 // ── drawing ───────────────────────────────────────────────────────────────
 function themeColour(name, fallback) {
   const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -297,6 +449,8 @@ function themeColour(name, fallback) {
 
 function draw() {
   if (!renderer) return;
+  const now = performance.now();
+  if (play) play.update(now);
   renderer.render(data, {
     bg: themeColour('--panel', [0.91, 0.92, 0.90]),
     grid: themeColour('--rule', [0.79, 0.82, 0.78]),
@@ -305,7 +459,11 @@ function draw() {
     shiftX,
     model,
     geomTypes: GEOM_TYPES,
+    marks: play ? play.marks() : null,
   });
+  const g = play && play.ghostData(now);
+  if (g) renderer.renderGhost(g);
+  if (play) paintPlay();
   const f = DUCK.freeQpos, fd = DUCK.freeDof;
   const speed = Math.hypot(data.qvel[fd], data.qvel[fd+1]);
   hudVal.tick.textContent = String(ticks).padStart(5, '0');
@@ -372,13 +530,29 @@ addEventListener('blur', () => keys.clear());
 let stickCmd = null;
 let pad = null, padCmd = null;
 let xrSession = null;
+let xrCmd = null;          // drive from the headset's sticks or a pinch, while in XR
+let runFrame = null;       // one frame of physics and sequencing; set once booted
+let play = null;           // the play modes (playmodes.js), once booted
+let playCmd = null;        // drive from a play mode (the laser pointer), or null
 let zoom = 1;
 const SLOT_STORE = 'microduck.slots.v1';
 
 function readControls() {
+  readControlsRaw();
+  // The safe area has the last word over every source, a sequence included.
+  if (play) { const c = play.gate({ vx: cmdState.vx, vyaw: cmdState.vyaw }); cmdState.vx = c.vx; cmdState.vyaw = c.vyaw; }
+}
+function readControlsRaw() {
   // A sequence in flight outranks all three: the approach controller is closing
   // a loop on position, and a hand resting on an arrow key would fight it.
   if (autoCmd) { cmdState.vx = autoCmd.vx; cmdState.vyaw = autoCmd.vyaw; return; }
+  if (playCmd) { cmdState.vx = playCmd.vx; cmdState.vyaw = playCmd.vyaw; return; }
+  // In a headset the on-screen controls are out of reach, so the headset's own
+  // input comes next. It is already a scaled command, the same as the stick's.
+  if (xrSession && xrCmd && (Math.abs(xrCmd.vx) > 0.001 || Math.abs(xrCmd.vyaw) > 0.001)) {
+    cmdState.vx = xrCmd.vx; cmdState.vyaw = xrCmd.vyaw;
+    return;
+  }
   // A connected pad wins over the thumbstick, which wins over the keyboard —
   // whichever the person actually touched last is the one they meant.
   if (padCmd && (Math.abs(padCmd.vx) > 0.001 || Math.abs(padCmd.vyaw) > 0.001)) {
@@ -882,6 +1056,15 @@ const runner = makeRunner({
   },
   onChange: () => paintSequence(),
 });
+// A second runner for the play modes' "walk to a spot", so sending the duck
+// somewhere does not overwrite the Sequence panel's program.
+let playTol = TOL;
+const playRunner = makeRunner({
+  ticks: () => ticks, pose, speed: () => driveSpeed, tol: () => playTol,
+  settling: () => settleState !== null, isBusy: () => busy(),
+  drive: c => { autoCmd = c; }, place: placeDuck, reset, setStairs: () => {}, startSettle,
+  fire: async () => false,
+});
 
 // Advanced from the physics loop, so a sequence measures its waits in control
 // ticks rather than in wall-clock milliseconds. They are not the same thing:
@@ -889,6 +1072,7 @@ const runner = makeRunner({
 // simulation exactly where it was.
 async function sequenceTick() {
   if (runner.state === 'running') await runner.tick();
+  if (playRunner.state === 'running') await playRunner.tick();
   recordDrive();
   // Readiness moves as the duck does, but thirteen DOM writes a frame is waste.
   if ((ticks & 15) === 0) paintReady();
@@ -1080,12 +1264,10 @@ function buildTouch() {
   // Forward is up. The policy needs about 0.3 before it walks at all, so the
   // stick starts there rather than at zero — a thumb barely off centre should
   // move the duck, not sit in a dead band.
+  // The mapping is shared with the headset's sticks (xrinput.mjs), so the
+  // two cannot drift apart.
   makeStick(document.getElementById('stick'), (x, y) => {
-    const push = Math.hypot(x, y);
-    stickCmd = push < 0.12
-      ? { vx: 0, vyaw: 0 }
-      : { vx: -y > 0 ? -y * driveSpeed.fwd : -y * -driveSpeed.back,
-          vyaw: -x * driveSpeed.ang };
+    stickCmd = stickToCommand(x, y, driveSpeed);
     window.__stick = stickCmd;
   });
   const all = ALL_MOVES;
@@ -1199,20 +1381,60 @@ async function loadVariant(name) {
       xrBtn.textContent = support.ar ? 'AR' : 'VR';
       xrBtn.title = support.ar ? 'View in AR' : 'View in VR';
       xrBtn.setAttribute('aria-label', xrBtn.title);
+      // In-headset control. The rules are in xrinput.mjs and play.mjs; the
+      // modes and the selection list live in playmodes.js. This is the glue:
+      // input in, a drive command and a caption out, and the panel placement.
+      let caption = null;
+      const xr = { input: null, panelYaw: null, panelPos: [0, 1.2, -1], running: false };
+      function xrInput(sources, ctx) {
+        const res = xr.input.update(sources, { now: ctx.now, headYaw: ctx.headYaw });
+        const out = play.xr(res, sources, ctx);
+        xrCmd = stickToCommand(out.stick[0], out.stick[1], driveSpeed);
+        play.update(performance.now());
+        caption.set(play.xrCaption(statusEl.textContent.trim()));
+        // A metre ahead and a little below eye level, following the head lazily.
+        const { headYaw, headPos } = ctx;
+        xr.panelYaw = xr.panelYaw === null ? headYaw : followYaw(xr.panelYaw, headYaw);
+        xr.panelPos = [headPos[0] - Math.sin(xr.panelYaw) * 1.1, headPos[1] - 0.3,
+                       headPos[2] - Math.cos(xr.panelYaw) * 1.1];
+      }
+      const begin = mode => startXR({
+        gl: renderer.gl, mode,
+        // A headset may stop the page's own requestAnimationFrame while
+        // immersive, so the session's frame drives the physics instead.
+        // The session asks for the next frame before this one's physics
+        // has finished, so a frame still stepping is not started twice.
+        step: t => {
+          if (xr.running || !runFrame) return;
+          xr.running = true;
+          runFrame(t).finally(() => { xr.running = false; });
+        },
+        onInput: xrInput,
+        onFrame: ({ view, proj, origin }) => {
+          renderer.render(data, {
+            bg: [0, 0, 0], grid: [0, 0, 0], root: DUCK.freeQpos,
+            model, geomTypes: GEOM_TYPES, xr: { view, proj, origin }, marks: play.marks(),
+          });
+          const g = play.ghostData(performance.now());
+          if (g) renderer.renderGhost(g);
+          caption.draw(view, proj, xr.panelPos, xr.panelYaw ?? 0);
+        },
+        onEnd: () => { xrSession = null; xrCmd = null; play.endXR(); xrBtn.textContent = support.ar ? 'AR' : 'VR'; },
+      });
       xrBtn.addEventListener('click', async () => {
         if (xrSession) { await xrSession.end(); return; }
         try {
-          xrSession = await startXR({
-            gl: renderer.gl, mode: xrMode,
-            step: () => { /* the 50 Hz loop keeps running below */ },
-            onFrame: ({ view, proj, origin }) => {
-              renderer.render(data, {
-                bg: [0, 0, 0], grid: [0, 0, 0], root: DUCK.freeQpos,
-                model, geomTypes: GEOM_TYPES, xr: { view, proj, origin },
-              });
-            },
-            onEnd: () => { xrSession = null; xrBtn.textContent = support.ar ? 'AR' : 'VR'; },
-          });
+          if (!caption) caption = makeCaption(renderer.gl, wrap);
+          xr.input = makeXRInput();
+          play.startXR();
+          xr.panelYaw = null;
+          // Some browsers say yes to AR and then refuse it (Safari on Vision
+          // Pro has been reported to), so a refused AR session falls back to VR.
+          try { xrSession = await begin(xrMode); }
+          catch (err) {
+            if (xrMode !== 'immersive-ar' || !(await navigator.xr.isSessionSupported('immersive-vr').catch(() => false))) throw err;
+            xrSession = await begin('immersive-vr');
+          }
           xrBtn.textContent = 'exit';
         } catch (err) {
           statusEl.textContent = 'AR could not start: ' + (err.message || err);
@@ -1305,6 +1527,7 @@ async function loadVariant(name) {
     reset();
     statusEl.textContent = '';
     document.body.classList.add('ready');
+    buildPlay();
     studioApi.ready = true;
     window.dispatchEvent(new Event('studio-ready'));
 
@@ -1312,12 +1535,13 @@ async function loadVariant(name) {
     // of that name shadowed it here.
     let acc = 0, last = performance.now(), stepping = false;
     const stepMs = 1000 / C.tickHz;
-    async function loop(now) {
-      // Everything inside is guarded. loop() is async, so a rejected await
-      // anywhere in it used to reject the whole promise and never reach the
-      // requestAnimationFrame at the bottom — one bad ONNX run stopped the
-      // physics AND the rendering, permanently and silently, somewhere the
-      // boot try/catch could not see it.
+    // One frame of work, shared by the page's loop and the XR session's.
+    // Everything inside is guarded. It is async, so a rejected await anywhere
+    // in it used to reject the whole promise and never reach the
+    // requestAnimationFrame at the bottom — one bad ONNX run stopped the
+    // physics AND the rendering, permanently and silently, somewhere the boot
+    // try/catch could not see it.
+    runFrame = async now => {
       try {
         acc += Math.min(now - last, 100); last = now;
         padCmd = pad ? pad.poll(now) : null;
@@ -1337,6 +1561,11 @@ async function loadVariant(name) {
         console.error('frame failed', err);
         statusEl.textContent = 'a frame failed: ' + (err && err.message ? err.message : err);
       }
+    };
+    async function loop(now) {
+      // While immersive, the session's own frame calls runFrame; running it
+      // here too would step the physics twice wherever both loops keep going.
+      if (!xrSession) await runFrame(now);
       requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);
