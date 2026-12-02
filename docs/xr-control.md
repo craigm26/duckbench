@@ -1,106 +1,168 @@
-# XR control for the practice duck
+# XR control and play modes for the practice duck
 
-A prototype. It drives the simulated Microduck in the browser from inside a
-headset. It does not drive a real duck.
+A prototype. It drives the simulated Microduck in the browser, on the flat
+page and from inside a headset. It does not drive a real duck.
 
 ## What it does today
 
 The sim already had an AR button (site/xr.js): on a browser with WebXR it puts
 the practice duck on your real floor with a hit test, or on a virtual floor in
-VR. This branch adds control while you are in that session.
+VR. This branch adds control in that session and a set of play modes that work
+both in the headset and on the flat page (the Play and XR card, with clicks on
+the picture).
 
-- **Walk and turn.** The thumbstick on either controller sends the same
-  walk/turn command as the on-screen stick, with the same dead band and the
-  same speeds for legs and skates. With hand tracking, pinch and move your hand:
-  forward walks the duck forward, sideways turns it. The direction is measured
-  from where your head faced when the pinch began. Let go and the duck stops.
-  If the hand leaves the cameras' view mid-pinch, the duck also stops.
-- **Do a pose or a move.** A short right pinch (or right trigger) does the
-  selected item. A short left pinch, left trigger, or grip button selects the
-  next one. The list is your saved poses from the Studio panel first, then the
-  built-in moves (sit, kicks, step up and so on). A saved pose plays as go
-  there, hold, come back to standing, on the standing policy, the same way the
-  Studio runs a motion.
-- **Captions.** A panel about a metre in front of you, a little below eye
-  level, shows in large white text on black: what the duck is doing, what is
-  selected, and how to use the controls. Every message the flat page shows in
-  its status line ("walking there first", "the duck is busy") appears here too,
-  because a headset session has no page to read. The panel stays put while you
-  look around a little and follows once you turn more than about 30 degrees.
-- **Physics keeps running.** The session's own frame loop now steps the
-  simulation, since a headset can pause the page's normal frame loop while
-  immersive.
+**Driving.** The thumbstick on either controller sends the same walk/turn
+command as the on-screen stick. With hands, pinch and move your hand: forward
+walks, sideways turns. Let go, or let the hand leave the cameras' view, and the
+duck stops.
 
-The input rules are plain functions in site/xrinput.mjs. sim/xrcheck.mjs tests
-them in node. sim/xrsessioncheck.mjs runs the page in headless Chromium with a
-pretend WebXR session and one pretend controller pair, and checks that the
-stick walks the duck, a tap plays a saved pose, and the caption says so.
+**One list, three gestures.** In the headset everything is one list: Controls
+help, the seven modes, your saved Studio poses, then the built-in moves.
+
+| | Hands | Controllers | Flat page |
+|---|---|---|---|
+| Next mode or item | quick left pinch | left trigger | Mode list |
+| Do it, at the spot you point at | quick right pinch | right trigger | click the floor |
+| Confirm (Go, Close, Kick, Start) | pinch held still about a second | grip | button under the Mode list |
+| Walk and turn | pinch and move | thumbstick | keys, on-screen stick |
+
+A pinch held still for between a third of a second and 0.6 s fires nothing,
+which is a way to back out. Pointing uses the right hand or controller ray, or
+the head's gaze when there is no ray. On a phone in AR, a tap on the right half
+of the screen is "do it" and the left half is "next".
+
+**The modes.**
+
+1. **Send to a spot.** Point at the floor and pinch. The duck walks there with
+   the sim's existing approach controller (site/approach.js), which says out
+   loud when it cannot get there. A ring marks the spot.
+2. **Plan, then Go.** Point at the floor to plan a walk, or (on the page) ghost
+   the motion being built in the Poses panel. A see-through blue duck acts out
+   the plan on your floor, on a loop. Confirm runs it on the practice duck. A
+   "send to a real duck" step is shown, disabled, with one line saying why.
+3. **Pose with your hands.** Turn your head and the ghost duck turns its head;
+   nod and it nods; raise your right hand and it lifts its neck; tilt your
+   wrist and it tilts its head. Pinch to keep it: it is saved to the Studio
+   pose library as duck-pose/1 and shows up in the Poses panel. On the page,
+   drag in the picture (shift-drag for neck and tilt) and press Keep.
+4. **Safe area.** Point and pinch at each corner, then confirm to close it. A
+   green line shows it on the floor. The duck stops at the edge (the line turns
+   red) and can still turn; outside it, only moves back toward the middle are
+   allowed. This holds for every source of drive, sequences included. A move
+   such as a roll can still carry the duck over the line; after that, only
+   driving back in is allowed.
+5. **Laser pointer.** Hold the pinch or trigger and point at the floor; the
+   duck chases the red dot.
+6. **Ball.** The scene's ball (5 cm, 30 g) goes where you point, or in front of
+   the left foot. Confirm kicks it with the foot on its side, walking up to it
+   first if it is out of reach. The reach was measured in this sim: 10 to 12.5
+   cm ahead and 3.5 to 6 cm to the side sends it 35 to 90 cm; 16 cm ahead or
+   dead centre, the foot misses.
+7. **Race track.** Point out three or more gates, then confirm. Drive through
+   gate 1 to start the clock, then each gate in order and back to gate 1 for a
+   lap time. The next gate is yellow. The best lap is kept for the session.
+
+**Captions.** A panel about a metre in front of you, a little below eye level,
+shows in large white text on black what the duck is doing, the mode or the
+selected item, and how to use it. It says every change of state (sat down,
+stood up, walking, stopped, doing a move, done, fell over, up again), every
+mode event (reached the spot, could not get there and why, stopped at the
+safe-area edge, kicking with the left foot, lap times) and every message the
+page's status line shows. Controls help shows the whole cheat sheet under the
+duck's state, so the captions never stop. On the page the same captions show in
+a large dark box at the top of the Play and XR card. The panel shrinks its text
+to fit rather than cut the mode or hint lines off.
+
+**Physics keeps running.** The session's own frame loop steps the simulation,
+since a headset can pause the page's normal frame loop while immersive. If a
+browser says it supports AR and then refuses it, the page falls back to VR.
 
 ## What it cannot do
 
 - **It cannot reach a real duck.** The page is served over https. A real
-  Microduck's robot daemon answers plain http on your LAN, and a browser will
-  not let an https page call it (mixed content, and private network access
-  rules on top). Driving real hardware from XR needs the desktop Tauri app, a
-  native app, or the official Microduck app once it ships. This is the
-  practice duck only.
-- **It has not been tried in a headset.** All checks run on a Raspberry Pi with
-  a simulated session. Whether a given headset reports a pinch as a select
-  event, which axes its thumbstick uses, and whether the caption is the right
-  size are all unconfirmed.
-- **No Safari.** Safari has no WebXR, so iPhone, iPad and Vision Pro Safari
-  show no AR button.
-- **No hand gestures beyond pinch.** No pointing, no grabbing the duck, no
-  gaze targeting.
+  Microduck's robot daemon answers plain http on your home network, and a
+  browser will not let an https page call it (mixed content, and private
+  network access rules on top). Driving real hardware from XR needs the
+  official Microduck app, the desktop Tauri app, or a native app.
+- **It has not been tried in a headset.** All checks run on a Raspberry Pi in
+  headless Chromium with a simulated WebXR session. Whether a given headset
+  reports a pinch as a select event, which axes its thumbstick uses, how the
+  hand rays point, and whether the caption is the right size are unconfirmed.
+- **AR placement happens once.** The duck lands where you first look at the
+  floor; to move it, exit and enter again.
+- **No Safari on iPhone or iPad.** No WebXR there. Vision Pro Safari has WebXR
+  VR only, so the duck stands in a virtual room there, not yours.
+- **The approach controller is the sim's own.** It overshoots and sometimes
+  gives up on short hops, and says so; that is the robot's walking policy, not
+  a bug in the modes.
 
 ## How to try it
 
-Open the preview link in the headset browser. Save a pose or two first in the
-Poses panel if you want them in the list (on the same device, since poses live
-in that browser's storage).
+The page itself has a "Use it in XR" section with step-by-step guides for
+Samsung Galaxy XR and other Android XR headsets (Chrome), Meta Quest 3, 3S, Pro
+and 2 (Meta Horizon Browser), Pico 4 and 4 Ultra, Apple Vision Pro (Safari, VR
+only), Android phones (Chrome AR), desktop Chrome with Meta's Immersive Web
+Emulator, and iPhone and iPad (no WebXR). Each covers how to open the page,
+which button, which permissions to allow, how the duck is placed, the controls
+for hands and controllers, how to exit, and known problems.
 
-**Android XR (Galaxy XR, Chrome).** Open the link in Chrome. Press the AR
-button at the top of the picture. Look at the floor until the duck appears.
-Hands: pinch with the right hand to do the selected item, pinch with the left
-to move to the next, pinch and push your hand forward to walk. To leave, use the
-headset's own exit control; the page button is out of reach inside the session.
+Short version: open the page in the headset browser, wait for the duck, press
+AR (or VR), allow what the browser asks for, look at the floor. The first item
+in the list is Controls help. Exit with the headset's own system button.
 
-**Meta Quest (Quest Browser).** Same link, same AR button (passthrough) or VR
-button on older headsets. Controllers: thumbstick walks and turns, right
-trigger does the selected item, left trigger or grip selects the next. Hand
-tracking works the same as on Android XR.
-
-## Ideas for Microduck XR control
+## Ideas for Microduck XR control, and where they stand
 
 These are meant to sit next to an official app, not replace it. The app owns
 setup, updates and safety; XR is good at showing you where things will happen
 in your room before they happen.
 
-1. **Ghost of the plan before the real duck moves.** Run the planned walk or
-   motion on the practice duck as a see-through ghost on your floor, then press
-   once to send it to the real duck. Catches "that will walk into the chair
-   leg" before it does. *Partly tried:* the practice duck already walks on your
-   floor in AR; the ghost-then-confirm step and the real-duck link are untried.
-2. **Captions of what the duck is doing and why.** Every state change in
-   words, in the headset, at a size you can read without leaning in: "sitting
-   down", "battery low, stopping", "lost footing, standing back up". Useful for
-   anyone, essential if you cannot hear the servos or a voice prompt. *Tried*
-   here for the practice duck's status messages.
-3. **Look at a spot, pinch to send the duck there.** Gaze or a hand ray picks a
-   point on the floor; the duck walks to it with the approach controller the
-   sim already uses for staging moves. Easier than steering with a stick when
-   the duck is across the room. *Untried.*
-4. **Pose by moving your own hands.** Map wrist and head pose to the duck's
-   head and neck in real time, with the result shown as a ghost first. A quick
-   way to make expressive head poses for the Studio pose library. *Untried.*
-5. **Safe area drawn on the floor.** Trace the area the duck may walk in by
-   pointing at the floor, see it as a line, and have both the practice duck and
-   (through the official app) the real one refuse to leave it. *Untried.*
+1. **Ghost of the plan before the real duck moves.** *Built for the practice
+   duck* (Plan, then Go). The real-duck send is the official app's part.
+2. **Captions of what the duck is doing and why.** *Built.* Useful for anyone,
+   essential if you cannot hear the servos or a voice prompt.
+3. **Point and pinch to send the duck to a spot.** *Built*, with the existing
+   approach controller and a marker. Gaze works as the pointer when there is
+   no hand or controller ray.
+4. **Pose by moving your hands.** *Built*: head and right hand to the duck's
+   head and neck, as a ghost first, kept into the pose library.
+5. **Safe area drawn on the floor.** *Built* for the practice duck. On a real
+   duck this belongs in the robot's own runtime, not a browser.
+
+## Wild ideas for a toy robot
+
+Built (in the Play and XR card): laser pointer chase, a ball to kick, a race
+track with a lap timer, and the safe-area fence, hand posing and plan ghost
+above.
+
+Not built:
+
+- Mirror mode: the duck faces you and copies you.
+- Conduct it like an orchestra: hand speed sets its walking tempo.
+- Stomp to dance, with the beat shown as text.
+- Teach a move by acting it out with hand tracking.
+- Hide and seek behind your real furniture, using a room scan.
+- Pet the duck: a slow hand over its head makes it wiggle.
+- It reacts when you clap, with a caption saying it heard a clap.
+- Doorbell duck: when a sound you care about happens, it walks to you and the
+  caption says what it heard.
+- Follow the leader with several ducks.
+- Treasure hunt: coins on your real floor against a timer.
+- Obstacle course from real things the headset finds.
+- Duck yoga: hold the ghost's pose to score.
+- Sleepy duck: it sits when the room has been quiet for a while.
 
 ## Files
 
-- site/xrinput.mjs: input rules, selection, caption text (no DOM)
-- site/xrcaption.js: the caption panel, drawn with WebGL
-- site/xr.js: reads controllers and hands each frame
-- site/sim.js: the wiring, and the session stepping the physics
-- sim/xrcheck.mjs, sim/xrsessioncheck.mjs: the checks
+- site/play.mjs: the play rules (pointing, floor picking, safe area, captions,
+  laser, race, hand pose, ghost plan, kick reach). No DOM.
+- site/xrinput.mjs: headset input rules (stick, pinch tap, drag, hold, rays).
+  No DOM.
+- site/playmodes.js: the modes' state and wiring, on the page and in XR.
+- site/xrcaption.js: the caption panel, drawn with WebGL.
+- site/xr.js: reads controllers, hands and rays each frame.
+- site/render.js: floor markers, the see-through ghost duck, floor picking.
+- site/sim.js, site/index.html, site/studio.js: the glue, the card, the how-to
+  and wild ideas sections, and the pose library hook.
+- sim/xrcheck.mjs: every rule above, in node.
+- sim/xrsessioncheck.mjs: every mode on the flat page, then again through a
+  pretend WebXR session with two controllers.

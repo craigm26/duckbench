@@ -14,16 +14,23 @@
 //   pinch (or trigger) and move     drive: hand forward walks, hand sideways turns
 //   quick right pinch / trigger     do the selected pose or move
 //   quick left pinch / trigger      select the next one
-//   squeeze (grip button)           select the next one
+//   squeeze (grip button)           confirm (Go, Close, Kick, Start)
+//   pinch held still for 0.6 s      confirm, the same, for hands with no grip
 //
-// A pinch is a tap if it is short and the hand barely moved; anything else is
-// a drag. A long pinch that does not move is neither, which gives a way to
-// back out of a pinch without firing anything.
+// A pinch is a tap if it is short and the hand barely moved; a drag if the
+// hand moved; a hold if it stayed still for HOLD_MS. A pinch that was held
+// still for longer than TAP_MS but less than HOLD_MS fires nothing, which is
+// a way to back out of a pinch.
+//
+// Each source may also carry `ray: { o: [x,y,z], d: [x,y,z] }`, where it
+// points. Taps report the ray from the moment the pinch began, so a quick
+// pinch lands on what you were pointing at, not where the hand drifted to.
 
 export const STICK_DEADZONE = 0.12;   // the on-screen stick's own dead band
 export const TAP_MS = 350;
 export const TAP_TRAVEL = 0.03;       // metres of hand travel that still count as a tap
 export const PINCH_REACH = 0.15;      // metres of hand travel for full stick
+export const HOLD_MS = 600;           // a still pinch this long is a confirm
 
 /**
  * A unit stick deflection to the walk/turn command, exactly as the on-screen
@@ -84,6 +91,14 @@ export function tapEvent(handedness) {
   return handedness === 'left' ? 'next' : 'do';
 }
 
+/** What a released pinch was: 'tap', 'hold', 'drag' or 'none' (backed out). */
+export function releaseKind(ms, travel) {
+  if (travel >= TAP_TRAVEL) return 'drag';
+  if (ms < TAP_MS) return 'tap';
+  if (ms >= HOLD_MS) return 'hold';
+  return 'none';
+}
+
 /**
  * The per-frame input state machine. Remembers each source's pinch between
  * frames; everything else is recomputed every frame.
@@ -92,8 +107,8 @@ export function makeXRInput() {
   const mem = new Map();   // key -> { selecting, squeezing, start, t0, yaw, travel, dragging }
   return {
     update(sources, { now, headYaw = 0 }) {
-      const events = [];
-      let stick = [0, 0], from = null;
+      const events = [], taps = [], held = [];
+      let stick = [0, 0], from = null, pointer = null;
       const take = (s, why) => {
         if (Math.hypot(...s) > Math.hypot(...stick)) { stick = s; from = why; }
       };
@@ -102,11 +117,14 @@ export function makeXRInput() {
         seen.add(src.key);
         const m = mem.get(src.key) || { selecting: false, squeezing: false };
         if (src.axes) take(thumbstickOf(src.axes), 'stick');
+        if (src.ray && (!pointer || src.handedness === 'right')) pointer = src.ray;
 
         if (src.selecting && !m.selecting) {
           m.start = src.pos ? src.pos.slice() : null;
           m.t0 = now; m.yaw = headYaw; m.travel = 0; m.dragging = false;
+          m.ray = src.ray || null;
         }
+        if (src.selecting) held.push({ key: src.key, handedness: src.handedness, ray: src.ray || m.ray || null });
         if (src.selecting && m.start && src.pos) {
           m.travel = Math.max(m.travel, Math.hypot(src.pos[0] - m.start[0], src.pos[1] - m.start[1], src.pos[2] - m.start[2]));
           if (classifyPinch(now - m.t0, m.travel) === 'drag') m.dragging = true;
@@ -114,12 +132,16 @@ export function makeXRInput() {
         }
         if (!src.selecting && m.selecting) {
           // A source with no position (some transient pointers) can still tap.
-          if (!m.dragging && classifyPinch(now - (m.t0 ?? now), m.travel || 0) === 'tap') {
-            events.push(tapEvent(src.handedness));
+          const kind = releaseKind(now - (m.t0 ?? now), m.travel || 0);
+          if (kind === 'tap') {
+            const ev = tapEvent(src.handedness);
+            events.push(ev); taps.push({ ev, ray: m.ray || src.ray || null, handedness: src.handedness });
+          } else if (kind === 'hold') {
+            events.push('confirm'); taps.push({ ev: 'confirm', ray: m.ray || null, handedness: src.handedness });
           }
           m.start = null; m.dragging = false;
         }
-        if (src.squeezing && !m.squeezing) events.push('next');
+        if (src.squeezing && !m.squeezing) { events.push('confirm'); taps.push({ ev: 'confirm', ray: src.ray || null, handedness: src.handedness }); }
 
         m.selecting = !!src.selecting; m.squeezing = !!src.squeezing;
         mem.set(src.key, m);
@@ -127,16 +149,20 @@ export function makeXRInput() {
       // A source that vanished mid-pinch (hand out of view) must not leave the
       // duck walking: forget it rather than replaying its last drag.
       for (const k of [...mem.keys()]) if (!seen.has(k)) mem.delete(k);
-      return { stick, from, events };
+      return { stick, from, events, taps, held, pointer };
     },
   };
 }
 
 // ── the selection: saved poses first, then the built-in moves ──────────────
 
-/** `poses` are duck-pose/1 files; `moves` are sim.js ALL_MOVES entries. */
-export function buildMenu(moves, poses) {
+/**
+ * `poses` are duck-pose/1 files; `moves` are sim.js ALL_MOVES entries; `modes`
+ * are play.mjs MODES, listed first when given.
+ */
+export function buildMenu(moves, poses, modes = []) {
   return [
+    ...modes.map(m => ({ kind: 'mode', id: m.id, label: m.label })),
     ...poses.map(p => ({ kind: 'pose', id: p.id, label: p.name, pose: p })),
     ...moves.map(m => ({ kind: 'move', id: m.id, label: m.label })),
   ];

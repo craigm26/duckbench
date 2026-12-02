@@ -19,9 +19,9 @@ uniform sampler2D uTex;
 varying vec2 vUV;
 void main() { gl_FragColor = texture2D(uTex, vUV); }`;
 
-const W_PX = 1024, H_PX = 512;
+const W_PX = 1024, H_PX = 640;
 export const PANEL_W = 0.8;                       // metres
-export const PANEL_H = PANEL_W * H_PX / W_PX;     // 0.4 m
+export const PANEL_H = PANEL_W * H_PX / W_PX;     // 0.5 m
 
 export function makeCaption(gl, wrap) {
   const compile = (type, src) => {
@@ -64,18 +64,29 @@ export function makeCaption(gl, wrap) {
     // The first line is what the duck is doing, so it is the biggest and the
     // brightest. Everything is white or yellow on black: the highest contrast
     // there is, which matters in passthrough where the room behind is bright.
-    const rows = [];
-    lines.forEach((l, i) => {
-      const big = i === 0;
-      for (const w of wrap(l, big ? 26 : 34)) rows.push({ text: w, big, hint: i === 2 });
-    });
+    // Shrink to fit rather than cut a line off: the mode line and the hint
+    // must always show, however long the status message above them is. The
+    // status line gets at most three rows, ending in "..." if it had more.
+    let rows = [], k = 1;
+    for (k of [1, 0.86, 0.74, 0.64]) {
+      rows = [];
+      lines.forEach((l, i) => {
+        const big = i === 0;
+        let w = wrap(l, Math.floor((big ? 26 : 34) / k));
+        if (big && w.length > 3) w = [...w.slice(0, 2), w[2] + ' ...'];
+        for (const t of w) rows.push({ text: t, big, hint: i === lines.length - 1 && lines.length === 3 });
+      });
+      const h = 34 + rows.reduce((s, r) => s + (r.big ? 80 : 64) * k, 0);
+      if (h <= H_PX - 16) break;
+    }
     let y = 34;
     ctx.textBaseline = 'top';
-    for (const r of rows.slice(0, 6)) {
-      ctx.font = `${r.big ? 700 : 600} ${r.big ? 66 : 52}px system-ui, sans-serif`;
+    for (const r of rows) {
+      if (y > H_PX - 40) break;
+      ctx.font = `${r.big ? 700 : 600} ${Math.round((r.big ? 66 : 52) * k)}px system-ui, sans-serif`;
       ctx.fillStyle = r.hint ? '#ffd84d' : '#ffffff';
       ctx.fillText(r.text, 40, y);
-      y += r.big ? 80 : 64;
+      y += (r.big ? 80 : 64) * k;
     }
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);

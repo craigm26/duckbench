@@ -15,6 +15,7 @@
 // `onInput`. The rules for what they mean live in xrinput.mjs, where they can
 // be checked without a headset.
 import { yawOf } from './xrinput.mjs';
+import { forwardOf } from './play.mjs';
 
 export async function xrSupport() {
   if (!navigator.xr) return { ar: false, vr: false, reason: 'no WebXR in this browser' };
@@ -33,7 +34,7 @@ export async function xrSupport() {
  * result in AR, or a fixed spot ahead of you in VR. `head` is { pos, yaw } of
  * the viewer, for anything that should stay in front of you.
  *
- * `onInput(sources, { now, headYaw, headPos })` is called once per frame, before the
+ * `onInput(sources, { now, headYaw, headPos, headQuat, origin })` is called once per frame, before the
  * eyes are drawn; see xrinput.mjs for the shape of `sources`.
  */
 export async function startXR({ gl, mode, onFrame, onEnd, step, onInput }) {
@@ -69,21 +70,40 @@ export async function startXR({ gl, mode, onFrame, onEnd, step, onInput }) {
     for (const s of e.removed || []) { selecting.delete(s); squeezing.delete(s); }
   });
 
-  function readSources(xrFrame) {
+  function readSources(xrFrame, head) {
     const out = [];
     for (const src of session.inputSources) {
-      let pos = null;
+      let pos = null, quat = null, ray = null;
       const space = src.gripSpace || src.targetRaySpace;
       const p = space && xrFrame.getPose(space, refSpace);
-      if (p) pos = [p.transform.position.x, p.transform.position.y, p.transform.position.z];
+      if (p) {
+        pos = [p.transform.position.x, p.transform.position.y, p.transform.position.z];
+        const q = p.transform.orientation; quat = { x: q.x, y: q.y, z: q.z, w: q.w };
+      }
+      const r = src.targetRaySpace && xrFrame.getPose(src.targetRaySpace, refSpace);
+      if (r) {
+        const t = r.transform;
+        ray = { o: [t.position.x, t.position.y, t.position.z], d: forwardOf(t.orientation) };
+      }
+      let handedness = src.handedness || 'none';
+      // A phone in AR reports each finger on the screen as a 'screen' source
+      // with no hand. Its side of the screen stands in for a hand: left half
+      // is "next", right half is "do". The finger's ray, 30 cm out, moves a
+      // few centimetres as the finger slides, so a drag on the glass drives.
+      if (src.targetRayMode === 'screen' && ray) {
+        const rightX = Math.cos(head.yaw), rightZ = -Math.sin(head.yaw);
+        handedness = ray.d[0] * rightX + ray.d[2] * rightZ < 0 ? 'left' : 'right';
+        pos = [ray.o[0] + ray.d[0] * 0.3, ray.o[1] + ray.d[1] * 0.3, ray.o[2] + ray.d[2] * 0.3];
+      }
       out.push({
         key: src,
-        handedness: src.handedness || 'none',
+        handedness,
         hand: !!src.hand,
+        mode: src.targetRayMode,
         axes: src.gamepad ? Array.from(src.gamepad.axes) : null,
         selecting: selecting.has(src),
         squeezing: squeezing.has(src),
-        pos,
+        pos, quat, ray,
       });
     }
     return out;
@@ -107,8 +127,11 @@ export async function startXR({ gl, mode, onFrame, onEnd, step, onInput }) {
     }
 
     const o = pose.transform.orientation, hp = pose.transform.position;
-    const head = { pos: [hp.x, hp.y, hp.z], yaw: yawOf(o) };
-    onInput?.(readSources(xrFrame), { now: t, headYaw: head.yaw, headPos: head.pos });
+    const head = { pos: [hp.x, hp.y, hp.z], yaw: yawOf(o), quat: { x: o.x, y: o.y, z: o.z, w: o.w } };
+    onInput?.(readSources(xrFrame, head), {
+      now: t, headYaw: head.yaw, headPos: head.pos, headQuat: head.quat,
+      origin: placed || [0, 0, -0.8],
+    });
     step?.(t);
 
     const layer = session.renderState.baseLayer;

@@ -8,6 +8,7 @@
 //
 // No three.js. It is 70 draw calls of static geometry with one directional
 // light; the whole renderer is smaller than the loader would have been.
+import { invert4, floorFromNdc } from './play.mjs';
 
 // ── tiny matrix helpers ────────────────────────────────────────────────────
 export function mat4() { const m = new Float32Array(16); m[0]=m[5]=m[10]=m[15]=1; return m; }
@@ -66,7 +67,7 @@ void main() {
 const FRAG = `
 precision mediump float;
 varying vec3 vNormal; varying float vDepth;
-uniform vec3 uColor; uniform vec3 uFog;
+uniform vec3 uColor; uniform vec3 uFog; uniform float uAlpha;
 void main() {
   vec3 n = normalize(vNormal);
   // One key light high and to the side, plus sky/ground ambient, which is
@@ -76,7 +77,7 @@ void main() {
   vec3 lit = uColor * (0.34 + 0.20 * sky + 0.62 * key);
   lit += vec3(0.06) * pow(max(dot(n, normalize(vec3(-0.5, -0.3, 0.4))), 0.0), 2.0);
   float fog = clamp((vDepth - 0.55) / 1.6, 0.0, 1.0);
-  gl_FragColor = vec4(mix(lit, uFog, fog * 0.55), 1.0);
+  gl_FragColor = vec4(mix(lit, uFog, fog * 0.55), uAlpha);
 }`;
 
 const LINE_VERT = `
@@ -154,7 +155,7 @@ export async function createRenderer(canvas, url) {
 
   const prog = compile(gl, VERT, FRAG);
   const u = n => gl.getUniformLocation(prog, n);
-  const loc = { model: u('uModel'), view: u('uView'), proj: u('uProj'), color: u('uColor'), fog: u('uFog') };
+  const loc = { model: u('uModel'), view: u('uView'), proj: u('uProj'), color: u('uColor'), fog: u('uFog'), alpha: u('uAlpha') };
   const aPos = gl.getAttribLocation(prog, 'aPos'), aNrm = gl.getAttribLocation(prog, 'aNormal');
 
   // floor grid
@@ -188,6 +189,42 @@ export async function createRenderer(canvas, url) {
 
   const proj = mat4(), view = mat4(), modelM = mat4(), localM = mat4(), bodyM = mat4(), scaleM = mat4();
   const placeM = mat4(), tmpM = mat4();
+  let lastXr = false, lastBg = null;
+
+  function drawMarks(marks) {
+    gl.useProgram(prog);
+    gl.uniformMatrix4fv(loc.view, false, view);
+    gl.uniformMatrix4fv(loc.proj, false, proj);
+    gl.uniform1f(loc.alpha, 1);
+    gl.bindBuffer(gl.ARRAY_BUFFER, pPosBuf);
+    gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, pNrmBuf);
+    gl.enableVertexAttribArray(aNrm); gl.vertexAttribPointer(aNrm, 3, gl.FLOAT, false, 0, 0);
+    for (const k of marks) {
+      const c = k.color || [1, 0.85, 0.1];
+      gl.uniform3f(loc.color, c[0], c[1], c[2]);
+      bodyM.fill(0); bodyM[15] = 1;
+      if (k.seg) {
+        const [[x1, y1], [x2, y2]] = k.seg;
+        const len = Math.hypot(x2 - x1, y2 - y1);
+        if (len < 1e-6) continue;
+        const ca = (x2 - x1) / len, sa = (y2 - y1) / len;
+        const hx = len / 2, hy = (k.w || 0.012) / 2, hz = (k.h || 0.004) / 2;
+        bodyM[0] = ca * hx; bodyM[1] = sa * hx;
+        bodyM[4] = -sa * hy; bodyM[5] = ca * hy;
+        bodyM[10] = hz;
+        bodyM[12] = (x1 + x2) / 2; bodyM[13] = (y1 + y2) / 2; bodyM[14] = hz + 0.001;
+      } else if (k.dot) {
+        const r = k.r || 0.02;
+        bodyM[0] = r; bodyM[5] = r; bodyM[10] = r;
+        bodyM[12] = k.dot[0]; bodyM[13] = k.dot[1]; bodyM[14] = k.dot[2] ?? r;
+      } else continue;
+      if (lastXr) { multiply(tmpM, placeM, bodyM); bodyM.set(tmpM); }
+      gl.uniformMatrix4fv(loc.model, false, bodyM);
+      if (k.seg) gl.drawArrays(gl.TRIANGLES, BOX_AT, BOX_N);
+      else gl.drawArrays(gl.TRIANGLES, SPH_AT, SPH_N);
+    }
+  }
 
   // Resolve every draw's body by NAME against the live model. The pack is
   // exported from the robot-only scene; the scene the page runs has stairs and
@@ -319,6 +356,8 @@ export async function createRenderer(canvas, url) {
       gl.uniformMatrix4fv(loc.view, false, view);
       gl.uniformMatrix4fv(loc.proj, false, proj);
       gl.uniform3fv(loc.fog, opts.bg);
+      gl.uniform1f(loc.alpha, 1);
+      lastXr = !!xr; lastBg = opts.bg;
       gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
       gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, nrmBuf);
@@ -374,6 +413,57 @@ export async function createRenderer(canvas, url) {
           else gl.drawArrays(gl.TRIANGLES, SPH_AT, SPH_N);
         }
       }
+      if (opts.marks && opts.marks.length) drawMarks(opts.marks);
+    },
+    /**
+     * Floor markers in sim coordinates, drawn as thin flat bars and small
+     * spheres so they read in a headset, where a one-pixel line does not.
+     *   { seg: [[x,y],[x,y]], color, w, h }   a bar on the floor
+     *   { dot: [x,y,z], r, color }            a sphere
+     */
+    marks: m => drawMarks(m),
+    /**
+     * The duck from a second MjData, see-through, over the last frame drawn
+     * with render(). Same camera, same AR placement. Only the duck's meshes.
+     */
+    renderGhost(ghost, { color = [0.55, 0.8, 1.0], alpha = 0.45 } = {}) {
+      gl.useProgram(prog);
+      gl.uniformMatrix4fv(loc.view, false, view);
+      gl.uniformMatrix4fv(loc.proj, false, proj);
+      gl.uniform3fv(loc.fog, lastBg || [0, 0, 0]);
+      gl.uniform1f(loc.alpha, alpha);
+      gl.uniform3f(loc.color, color[0], color[1], color[2]);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.depthMask(false);
+      gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+      gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, nrmBuf);
+      gl.enableVertexAttribArray(aNrm); gl.vertexAttribPointer(aNrm, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+      for (const d of meta.draws) {
+        const b = d.body;
+        fromQuatPos(bodyM,
+          [ghost.xquat[b*4], ghost.xquat[b*4+1], ghost.xquat[b*4+2], ghost.xquat[b*4+3]],
+          [ghost.xpos[b*3], ghost.xpos[b*3+1], ghost.xpos[b*3+2]]);
+        fromQuatPos(localM, d.quat, d.pos);
+        multiply(modelM, bodyM, localM);
+        if (lastXr) { multiply(tmpM, placeM, modelM); modelM.set(tmpM); }
+        gl.uniformMatrix4fv(loc.model, false, modelM);
+        const m = meta.meshes[d.mesh];
+        gl.drawElements(gl.TRIANGLES, m.fn * 3, gl.UNSIGNED_INT, (m.f * 3) * 4);
+      }
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+      gl.uniform1f(loc.alpha, 1);
+    },
+    /** Canvas CSS px -> sim floor point [x, y], from the last flat frame. Null if it misses. */
+    floorAt(px, py) {
+      if (lastXr) return null;
+      multiply(tmpM, proj, view);
+      const inv = invert4(tmpM);
+      if (!inv) return null;
+      return floorFromNdc(inv, (px / lastW) * 2 - 1, 1 - (py / lastH) * 2);
     },
   };
 }
