@@ -81,6 +81,18 @@ await page.evaluateOnNewDocument(() => {
     isSessionSupported: async mode => mode === 'immersive-vr',
     requestSession: async () => (session = new FakeSession()),
   } });
+  // A pretend speech recogniser: hears window.__speech, word by word.
+  window.__speech = 'wow';
+  window.SpeechRecognition = window.webkitSpeechRecognition = class {
+    start() {
+      const words = String(window.__speech).split(' ');
+      const res = (t, fin) => { const r = [{ transcript: t }]; r.isFinal = fin; return r; };
+      setTimeout(() => this.onresult?.({ resultIndex: 0, results: [res(words[0], false)] }), 100);
+      setTimeout(() => this.onresult?.({ resultIndex: 0, results: [res(words.join(' '), true)] }), 300);
+      setTimeout(() => this.onend?.(), 400);
+    }
+    stop() {}
+  };
   window.__xrMock = {
     stick(x, y) { ctrl.gamepad.axes = [0, 0, x, y]; },
     tap(which = 'right') { const s = which === 'left' ? left : ctrl; fire('selectstart', s); setTimeout(() => fire('selectend', s), 80); },
@@ -110,8 +122,8 @@ const poseNow = () => P(() => window.__play.snapshot());
 
 // ══ part one: the flat page ══════════════════════════════════════════════════
 console.log('-- flat page');
-check(await P(() => !!document.getElementById('playCard') && document.querySelectorAll('#playMode option').length === 9),
-  'the Play and XR card is on the page with Off and eight modes');
+check(await P(() => !!document.getElementById('playCard') && document.querySelectorAll('#playMode option').length === 10),
+  'the Play and XR card is on the page with Off and nine modes');
 check(await P(() => !!document.getElementById('xrhelp') && document.querySelectorAll('#xrhelp details').length === 7),
   'the "Use it in XR" section has seven device guides');
 check(await P(() => document.querySelectorAll('#wild li').length >= 15 && document.querySelectorAll('#wild li b.built').length >= 6),
@@ -144,7 +156,7 @@ check(/Walking to the spot/.test(await caps()), 'caption: walking to the spot');
 await sleep(400);
 await page.waitForFunction(() => window.__play.gotoState().state !== 'running', { timeout: 90000 }).catch(() => {});
 c = await caps();
-check(/Reached the spot|Could not get there/.test(c), 'caption when it arrives (or says why not): ' + (c.match(/Reached the spot|Could not get there[^|]*/) || [''])[0]);
+check(/Reached the spot/.test(c), 'the duck reaches the clicked spot and the caption says so' + (/Could not/.test(c) ? ': ' + c.match(/Could not get there[^|]*/)[0] : ''));
 
 // plan, then Go: a walk
 await place(0, 0);
@@ -236,6 +248,106 @@ await sleep(4500);
 const b1 = await P(() => window.__play.ballPos());
 const moved = Math.hypot(b1[0] - b0[0], b1[1] - b0[1]);
 check(moved > 0.1, `ball: the kick sends it ${(moved * 100).toFixed(0)} cm`);
+
+// talk to the duck: the reactions, typed
+const chatCalls = [];
+await page.setRequestInterception(true);
+page.on('request', r => {
+  if (!r.url().startsWith('https://api.anthropic.com/')) return r.continue();
+  if (r.method() === 'OPTIONS') return r.respond({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'POST' } });
+  chatCalls.push(JSON.parse(r.postData()));
+  r.respond({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
+              body: JSON.stringify({ content: [{ type: 'text', text: '{"reaction":"happy","sureness":"sure"}' }] }) });
+});
+await page.keyboard.press('r');
+await sleep(500);
+await mode('talk');
+await page.waitForFunction(() => !document.getElementById('talkBox').hidden, { timeout: 5000 }).catch(() => {});
+check(await P(() => !document.getElementById('talkBox').hidden && document.querySelectorAll('#talkExamples button').length === 5
+  && document.getElementById('talkLevel').value === 'whenSure'), 'talk: text box, five example sentences, level Only when sure by default');
+await P(() => { const s = window.__studio; window.__played = []; const orig = s.play.bind(s); s.play = (t, b) => { window.__played.push(t); return orig(t, b); }; });
+const sayText = async t => { await page.click('#talkText'); await page.keyboard.type(t); await page.keyboard.press('Enter'); };
+await sayText('good duck');
+await sleep(300);
+check(/will react in 3: it will look happy/.test(await says()), `talk: "good duck" starts a visible countdown ("${await says()}")`);
+check(await P(() => document.getElementById('playConfirm').textContent === 'Cancel' && !document.getElementById('playConfirm').hidden), 'talk: a Cancel button shows during the countdown');
+await page.waitForFunction(() => window.__played.length === 1, { timeout: 15000 }).catch(() => {});
+await sleep(300);
+check(await P(() => window.__played.length === 1), 'talk: after 3 seconds the practice duck strikes the happy pose');
+check((await caps()).includes('Your duck looked happy, because you said "good duck".'), 'talk: one caption line says what and why');
+const happyTrack = await P(() => window.__played[0]);
+const h0 = await P(() => window.__studio.home());
+check(happyTrack && happyTrack[0].pose[6] < h0[6] - 0.3 && happyTrack[0].pose[0] === h0[0], 'talk: the built-in happy pose lifts the head (beak up), legs at home');
+await page.waitForFunction(() => !window.__studio.isPlaying(), { timeout: 30000 }).catch(() => {});
+await sayText('the table is brown');
+await sleep(300);
+check(/Nothing to react to/.test(await says()) && (await P(() => window.__played.length)) === 1, 'talk: a plain sentence gets no reaction');
+await sayText('Wow!');
+await sleep(800);
+await page.click('#playConfirm');
+await sleep(3500);
+check(/Cancelled/.test(await caps()) && (await P(() => window.__played.length)) === 1, 'talk: Cancel stops the reaction before it happens');
+await sayText('that is nice');
+await sleep(400);
+check(/did not react this time/.test(await says()), 'talk: an unsure cue is held at Only when sure');
+check(chatCalls.length === 0, 'talk: with the tiebreak box unticked, no request leaves the page');
+await page.select('#talkLevel', 'whenUnsure');
+await sayText('that is nice');
+await page.waitForFunction(() => window.__played.length === 2, { timeout: 15000 }).catch(() => {});
+await sleep(300);
+check((await caps()).includes('because you said "nice", though it was not sure.'), 'talk: Also when unsure reacts, and says it was not sure');
+check(await P(() => localStorage.getItem('talk.reactLevel') === 'whenUnsure'), 'talk: the level is kept under the same key as the iPhone app');
+await page.waitForFunction(() => !window.__studio.isPlaying(), { timeout: 30000 }).catch(() => {});
+await page.select('#talkLevel', 'off');
+await sayText('good duck');
+await sleep(300);
+check(/Reactions are off/.test(await says()), 'talk: Off means no reaction, and the caption says so');
+await page.select('#talkLevel', 'whenSure');
+// a saved pose called "happy" comes first
+await P(() => {
+  const s = window.__studio, angles = {};
+  s.allNames().forEach((n, i) => { angles[n] = s.allHome()[i]; });
+  angles.head_yaw = 0.7;
+  const list = JSON.parse(localStorage.getItem('studio.poses.v1'));
+  list.push({ format: 'duck-pose/1', id: 'H', name: 'Happy', about: '', units: 'radians', angles, madeAt: 0, source: { kind: 'posed' } });
+  localStorage.setItem('studio.poses.v1', JSON.stringify(list));
+});
+await page.click('#talkExamples button:nth-child(2)');
+await page.waitForFunction(() => window.__played.length === 3, { timeout: 15000 }).catch(() => {});
+check(await P(() => window.__played[2] && Math.abs(window.__played[2][0].pose[7] - 0.7) < 1e-6), 'talk: your own saved pose named Happy is used before the built-in one (example button "Good duck!")');
+await page.waitForFunction(() => !window.__studio.isPlaying(), { timeout: 30000 }).catch(() => {});
+// the chat model as a tiebreak, only when ticked and set up
+await page.click('#talkModel');
+await sayText('that is nice');
+await sleep(500);
+check(chatCalls.length === 0 && /did not react/.test(await says()), 'talk: ticked but no chat provider set up: still no request');
+await P(() => localStorage.setItem('studio.chat.v1', JSON.stringify({ provider: 'anthropic', key: 'test-key', model: '', url: '' })));
+await sayText('that is nice');
+await page.waitForFunction(() => window.__played.length === 4, { timeout: 20000 }).catch(() => {});
+check(chatCalls.length === 1 && /happy/.test(chatCalls[0].system) && chatCalls[0].messages[0].content === 'that is nice', 'talk: ticked and set up, an unsure sentence asks the chat model once');
+check((await caps()).includes('Your duck looked happy, because you said "nice".'), 'talk: the model agreeing makes it sure; the caption still names the words');
+await sayText('good duck');
+await sleep(400);
+check(chatCalls.length === 1, 'talk: a sure sentence never asks the model');
+await P(() => window.__play.cancelReaction());
+await page.click('#talkModel');
+await P(() => localStorage.removeItem('studio.chat.v1'));
+await page.setRequestInterception(false);
+// the microphone (a pretend recogniser), and the fallback without one
+await P(() => { window.__speech = 'hello duck'; });
+await page.click('#talkListen');
+await sleep(800);
+c = await caps();
+check(/Hearing: "hello"/.test(c) && /Heard: "hello duck"/.test(c) && /will react in 3: it will say hello/.test(c), 'talk: listen shows the words as they are heard, then counts down');
+await P(() => window.__play.cancelReaction());
+await P(() => { window.__savedSR = window.webkitSpeechRecognition; delete window.webkitSpeechRecognition; delete window.SpeechRecognition; });
+await P(() => window.__play.listenOnce());
+await sleep(400);
+c = await caps();
+check(/no speech recognition/.test(c) && /You said: "Hello duck"/.test(c), 'talk: with no speech recognition, the caption says so and uses an example sentence');
+await P(() => window.__play.cancelReaction());
+await P(() => { window.SpeechRecognition = window.webkitSpeechRecognition = window.__savedSR; });
+await page.waitForFunction(() => !window.__studio.isPlaying(), { timeout: 30000 }).catch(() => {});
 
 // race track: three gates, then pass through them by placing the duck
 await page.keyboard.press('r');
@@ -334,6 +446,24 @@ await sleep(400);
 check(/Walking up to the ball|Kicking with the/.test(await caps()), 'grip kicks, walking up to the ball first when it is out of reach');
 await P(() => window.__play.stopAll());
 await sleep(1000);
+
+await next();
+check(/Mode: Talk to the duck/.test(await lastSel()), 'next: Talk to the duck');
+await P(() => { window.__speech = 'wow'; });
+const nPlayed = await P(() => window.__played.length);
+await P(() => window.__xrMock.tap('right'));
+await sleep(900);
+txt = await paintedText();
+check(/Heard: "wow"/.test(txt) && /will react in/.test(txt), 'right trigger listens; the heard words and the countdown show on the caption panel');
+await page.waitForFunction(n => window.__played.length === n + 1, { timeout: 15000 }, nPlayed).catch(() => {});
+check(await P(n => window.__played.length === n + 1, nPlayed), 'the duck reacts (excited) after the countdown');
+await page.waitForFunction(() => !window.__studio.isPlaying(), { timeout: 30000 }).catch(() => {});
+await P(() => window.__xrMock.tap('right'));
+await sleep(1200);
+await P(() => window.__xrMock.tap('left'));
+await sleep(3500);
+check(/Cancelled/.test(await caps()) && await P(n => window.__played.length === n + 1, nPlayed), 'any pinch or trigger during the countdown cancels it, and does nothing else');
+check(/Mode: Talk to the duck/.test(await lastSel()), 'the cancelling tap did not move the selection');
 
 await next();
 check(/Mode: Race track/.test(await lastSel()), 'next: Race track');

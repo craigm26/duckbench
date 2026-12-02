@@ -17,13 +17,13 @@ walks, sideways turns. Let go, or let the hand leave the cameras' view, and the
 duck stops.
 
 **One list, three gestures.** In the headset everything is one list: Controls
-help, the seven modes, your saved Studio poses, then the built-in moves.
+help, the eight modes, your saved Studio poses, then the built-in moves.
 
 | | Hands | Controllers | Flat page |
 |---|---|---|---|
 | Next mode or item | quick left pinch | left trigger | Mode list |
 | Do it, at the spot you point at | quick right pinch | right trigger | click the floor |
-| Confirm (Go, Close, Kick, Start) | pinch held still about a second | grip | button under the Mode list |
+| Confirm (Go, Close, Kick, Start, Cancel) | pinch held still about a second | grip | button under the Mode list |
 | Walk and turn | pinch and move | thumbstick | keys, on-screen stick |
 
 A pinch held still for between a third of a second and 0.6 s fires nothing,
@@ -58,7 +58,28 @@ of the screen is "do it" and the left half is "next".
    first if it is out of reach. The reach was measured in this sim: 10 to 12.5
    cm ahead and 3.5 to 6 cm to the side sends it 35 to 90 cm; 16 cm ahead or
    dead centre, the foot misses.
-7. **Race track.** Point out three or more gates, then confirm. Drive through
+7. **Talk to the duck.** The duck reacts to what is said. This is a port of
+   Duck Studio's DuckReacts (duck-studio PR #101, duck-reacts-v1) in
+   site/reacts.mjs: a phrase table with sure and unsure cues, "not", "never"
+   and "don't" just before a cue cancel it, two clear feelings at once get
+   nothing, and the answer is one of hello, happy, excited, curious, sad or
+   none. The level is Off, Only when sure (the default) or Also when unsure,
+   kept under the same key as the iPhone app. A neutral sentence gets no
+   reaction. A reaction is a head and neck pose on the practice duck (your own
+   saved pose of that name first, else the built-in one; the beak is not
+   simulated in the browser), after a visible 3 second countdown with Cancel.
+   Every reaction ends with one caption line, for example: Your duck looked
+   happy, because you said "good duck". On the page: a text box and five
+   example sentences. In a headset: right pinch listens for one sentence with
+   the browser's speech recognition and shows the words as they are heard;
+   any pinch, trigger or grip during the countdown cancels. Without speech
+   recognition the caption says so and each pinch tries the next example. The
+   chat model set up under Poses can break a tie, only if you tick the box and
+   a provider is configured; otherwise nothing leaves the page. Chrome's speech
+   recognition itself can send your voice to Google, and the page says so.
+   sim/reactscheck.mjs runs the Swift tests' sentences and rules against the
+   port and, given the Swift file, diffs the phrase table.
+8. **Race track.** Point out three or more gates, then confirm. Drive through
    gate 1 to start the clock, then each gate in order and back to gate 1 for a
    lap time. The next gate is yellow. The best lap is kept for the session.
 
@@ -84,6 +105,9 @@ browser says it supports AR and then refuses it, the page falls back to VR.
   browser will not let an https page call it (mixed content, and private
   network access rules on top). Driving real hardware from XR needs the
   official Microduck app, the desktop Tauri app, or a native app.
+- **Speech in a headset is untried.** Whether speech recognition runs inside
+  an immersive session on any headset is unknown; the text box and example
+  sentences on the page are the fallback.
 - **It has not been tried in a headset.** All checks run on a Raspberry Pi in
   headless Chromium with a simulated WebXR session. Whether a given headset
   reports a pinch as a select event, which axes its thumbstick uses, how the
@@ -131,8 +155,8 @@ in your room before they happen.
 ## Wild ideas for a toy robot
 
 Built (in the Play and XR card): laser pointer chase, a ball to kick, a race
-track with a lap timer, and the safe-area fence, hand posing and plan ghost
-above.
+track with a lap timer, the duck reacting to what you say, and the safe-area
+fence, hand posing and plan ghost above.
 
 Not built:
 
@@ -153,6 +177,8 @@ Not built:
 
 ## Files
 
+- site/reacts.mjs: the duck reacts to what is said, ported from
+  DuckReacts.swift. No DOM.
 - site/play.mjs: the play rules (pointing, floor picking, safe area, captions,
   laser, race, hand pose, ghost plan, kick reach). No DOM.
 - site/xrinput.mjs: headset input rules (stick, pinch tap, drag, hold, rays).
@@ -164,5 +190,7 @@ Not built:
 - site/sim.js, site/index.html, site/studio.js: the glue, the card, the how-to
   and wild ideas sections, and the pose library hook.
 - sim/xrcheck.mjs: every rule above, in node.
+- sim/reactscheck.mjs: DuckReactsTests.swift's sentences against the port
+  (`DUCKREACTS_SWIFT=path/to/DuckReacts.swift` also diffs the phrase table).
 - sim/xrsessioncheck.mjs: every mode on the flat page, then again through a
   pretend WebXR session with two controllers.

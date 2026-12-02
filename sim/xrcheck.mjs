@@ -197,7 +197,7 @@ check(P.kickReady({ x: 1, y: 1, yaw: Math.PI / 2 }, kb).ok && !P.kickReady({ x: 
       'ball: in reach at the measured spot; 16 cm ahead or dead centre is out of reach');
 const lu = P.kickLineUp({ x: 0, y: 0, yaw: 0 }, [0.5, 0.5], -1);
 check(P.kickReady(lu, [0.5, 0.5]).ok && P.kickSide(lu, [0.5, 0.5]) === 'kick_right', 'ball: the line-up pose puts the ball in reach of the chosen foot');
-check(P.MODES.length === 8 && P.MODES[0].id === 'help' && P.MODES.every(m => !/\u2014/.test(m.flat)), 'eight modes, help first, no em-dashes in their copy');
+check(P.MODES.length === 9 && P.MODES[0].id === 'help' && P.MODES.some(m => m.id === 'talk') && P.MODES.every(m => !/\u2014/.test(m.flat)), 'nine modes (talk included), help first, no em-dashes in their copy');
 check(P.confirmLabel('plan', { planned: true }) === 'Go' && P.confirmLabel('plan', {}) === null && P.confirmLabel('safe', { closed: true }) === null && P.confirmLabel('race', {}) === 'Start', 'confirm button labels per mode');
 check(P.cheatSheet(true).length === 5 && /Hold a pinch/.test(P.cheatSheet(true).join(' ')) && /Grip/.test(P.cheatSheet(false).join(' ')), 'cheat sheet for hands and for controllers');
 check(P.path([[0, 0], [1, 0], [1, 1]], true).length === 3 && P.ring([0, 0], 0.1, 8).length === 8, 'marker geometry');

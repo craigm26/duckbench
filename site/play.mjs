@@ -35,6 +35,9 @@ export const MODES = [
   { id: 'ball',     label: 'Ball',
     flat: 'Click the floor to put the ball there, or press Drop to put it in front of the left foot. Kick walks up to it if it has to, then kicks.',
     do: 'put the ball where you point', confirm: 'kick (walks up to it first)' },
+  { id: 'talk',     label: 'Talk to the duck',
+    flat: 'Type or say a sentence. If it has a clear feeling in it, the duck reacts with its head after a 3 second countdown you can cancel.',
+    do: 'listen for one sentence', confirm: 'cancel a reaction' },
   { id: 'race',     label: 'Race track',
     flat: 'Click three or more gates in order, then Start. Drive through every gate and back to the first for a lap.',
     do: 'add a gate where you point', confirm: 'start the race (3 gates or more)' },
@@ -49,6 +52,7 @@ export function confirmLabel(mode, st = {}) {
     case 'safe': return st.closed ? null : 'Close';
     case 'ball': return 'Kick';
     case 'race': return st.closed ? null : 'Start';
+    case 'talk': return st.pending ? 'Cancel' : null;
     default: return null;
   }
 }

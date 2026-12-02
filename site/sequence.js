@@ -101,7 +101,7 @@ export function makeRunner(host) {
       case 'settle': await host.startSettle(step.ticks ?? SETTLE_TICKS, step.approach ?? 0); return true;
       case 'goto': {
         const t = { x: step.x, y: step.y, yaw: step.yaw ?? 0 };
-        plan = planApproach(t, host.tol(), host.speed());
+        plan = planApproach(t, host.tol(), host.speed(), step.direct ? { direct: true } : {});
         return true;
       }
       case 'move': {

@@ -102,8 +102,12 @@ export function planApproach(target, tol, speed, opts = {}) {
         // walking. So the last leg is always a straight run down the target's
         // facing, and the duck arrives already pointing the right way instead
         // of arriving and then trying to turn.
+        // `direct` skips that waypoint, for a caller that does not care which
+        // way the duck faces on arrival ("walk over there"): with any heading
+        // acceptable, a waypoint behind the mark only sends a duck that is
+        // already close walking away from it first.
         const d0 = Math.hypot(pose.x - target.x, pose.y - target.y);
-        route = d0 > 0.15
+        route = d0 > 0.15 && !opts.direct
           ? [{ x: target.x - 0.38 * face.x, y: target.y - 0.38 * face.y, via: true },
              { x: target.x, y: target.y, via: false }]
           : [{ x: target.x, y: target.y, via: false }];

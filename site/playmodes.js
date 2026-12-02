@@ -9,6 +9,11 @@
 import * as P from './play.mjs';
 import { buildMenu, nextIndex, poseToQ, poseTrack } from './xrinput.mjs';
 import { poseAt } from './intent.mjs';
+import * as R from './reacts.mjs';
+import { jsonIn } from './chat.mjs';
+
+const LEVEL_KEY = 'talk.reactLevel';   // the same key Duck Studio's iPhone app uses
+const CHAT_KEY = 'studio.chat.v1';
 
 const POSES = 'studio.poses.v1';
 // "Send to a spot" is about where, not which way: any heading will do.
@@ -33,6 +38,11 @@ export function makePlay(host) {
   let wasGoto = false, pendingKick = null, inXR = false;
   // XR selection
   let menu = [], sel = 0, hands = false;
+  // the duck reacts to what is said
+  const talk = {
+    level: (() => { try { const l = localStorage.getItem(LEVEL_KEY); return R.LEVELS.includes(l) ? l : R.DEFAULT_LEVEL; } catch { return R.DEFAULT_LEVEL; } })(),
+    useModel: false, pending: null, example: 0, listening: false,
+  };
 
   // ── captions ──────────────────────────────────────────────────────────────
   function caption(text) {
@@ -103,11 +113,108 @@ export function makePlay(host) {
         return caption(n < 3 ? `Gate ${n}. Add ${3 - n} more, then start.` : `Gate ${n}. Start when you are done.`);
       }
       case 'help': return caption(P.cheatSheet(hands).join(' '));
+      case 'talk': return listenOnce();
       default: return;
     }
   }
 
+  // ── the duck reacts to what is said ──────────────────────────────────────
+  function setLevel(l) {
+    if (!R.LEVELS.includes(l)) return;
+    talk.level = l;
+    try { localStorage.setItem(LEVEL_KEY, l); } catch {}
+    caption(`Reactions: ${R.LEVEL_WORDS[l]}.`);
+  }
+
+  /** The chat model, only if the person turned the tiebreak on AND set up a provider. */
+  function chatSettings() {
+    if (!talk.useModel) return null;
+    let s; try { s = JSON.parse(localStorage.getItem(CHAT_KEY) || 'null'); } catch { s = null; }
+    if (!s || !s.provider) return null;
+    if (s.provider !== 'ollama' && !s.key) return null;
+    return s;
+  }
+
+  async function hear(text, heardBy = 'typed') {
+    const said = String(text || '').trim();
+    if (!said) return null;
+    caption(heardBy === 'speech' ? `Heard: "${said}"` : `You said: "${said}"`);
+    if (talk.level === 'off') { caption('Reactions are off. Turn them on to see the duck react.'); return null; }
+    if (talk.pending) cancelReaction(true);
+    const rules = R.pick(said);
+    let model = null;
+    const settings = R.shouldAskModel(talk.level, rules) ? chatSettings() : null;
+    if (settings) {
+      try {
+        const reply = await host.askChat(settings, R.INSTRUCTIONS + R.JSON_ASK, said);
+        const j = jsonIn(reply);
+        model = j ? R.read(j.reaction, j.sureness, 'chat') : null;
+      } catch (err) { caption(`The chat model could not be asked: ${err.message}`); }
+    }
+    const final = R.admits(R.combine(rules, model), talk.level);
+    if (!final) { caption(R.combine(rules, model) ? R.HELD : R.NEUTRAL); return null; }
+    startCountdown(final, said, heardBy);
+    return final;
+  }
+
+  function reactionPose(reaction) {
+    const r = host.ranges(), names = host.names(), home = host.home();
+    const mine = R.findPose(reaction, savedPoses());
+    if (mine) return poseToQ(mine, names, home, r.lo, r.hi);
+    const allNames = host.allNames();
+    const q15 = R.builtInPose(reaction, allNames, host.allHome());
+    // The browser sim drives the 14 policy joints; the beak is not simulated here.
+    return names.map((n, k) => Math.min(Math.max(q15[allNames.indexOf(n)], r.lo[k]), r.hi[k]));
+  }
+
+  function startCountdown(p, said = '', heardBy = 'typed') {
+    const q = reactionPose(p.reaction);
+    let left = 3;
+    talk.pending = { pick: p, q, left, said: said ? `${heardBy === 'speech' ? 'Heard' : 'You said'}: "${said}"` : '' };
+    caption(R.countdown(p, left));
+    host.onChange?.();
+    talk.pending.timer = setInterval(async () => {
+      if (!talk.pending) return;
+      left -= 1; talk.pending.left = left;
+      if (left > 0) { caption(R.countdown(p, left)); return; }
+      clearInterval(talk.pending.timer);
+      talk.pending = null;
+      host.onChange?.();
+      const ok = await host.playTrack(poseTrack(q, host.home(), 0.6, 1.4));
+      caption(ok ? R.caption(p, 'the chat model read your words that way') : 'The duck is busy, so it did not react this time.');
+    }, 1000);
+  }
+
+  function cancelReaction(quiet = false) {
+    if (!talk.pending) return false;
+    clearInterval(talk.pending.timer);
+    talk.pending = null;
+    host.onChange?.();
+    if (!quiet) caption(R.CANCELLED);
+    return true;
+  }
+
+  /** One sentence from the microphone, or the next example when the browser has no speech recognition. */
+  async function listenOnce() {
+    if (talk.listening) return;
+    if (!host.canListen()) {
+      const ex = R.EXAMPLES[talk.example++ % R.EXAMPLES.length];
+      caption('This browser has no speech recognition, so here is an example sentence instead.');
+      return hear(ex, 'example');
+    }
+    talk.listening = true;
+    caption('Listening. Say one sentence.');
+    try {
+      const said = await host.listen(partial => caption(`Hearing: "${partial}"`));
+      if (said) await hear(said, 'speech');
+      else caption('Heard nothing. Try again.');
+    } catch (err) {
+      caption(`Could not listen: ${err.message || err}. Use the text box or the example buttons.`);
+    } finally { talk.listening = false; }
+  }
+
   async function confirm() {
+    if (talk.pending) return cancelReaction();
     switch (mode) {
       case 'plan': {
         const pl = st.plan;
@@ -115,7 +222,7 @@ export function makePlay(host) {
         st.plan = null;
         if (pl.kind === 'walk') {
           const p = host.pose();
-          host.goto(pl.to[0], pl.to[1], Math.atan2(pl.to[1] - p.y, pl.to[0] - p.x));
+          host.goto(pl.to[0], pl.to[1], Math.atan2(pl.to[1] - p.y, pl.to[0] - p.x), SPOT_TOL);
           st.spot = pl.to; wasGoto = true;
           return caption('Go: the duck is walking the plan.');
         }
@@ -351,6 +458,8 @@ export function makePlay(host) {
    */
   function xr(res, sources, ctx) {
     hands = sources.some(s => s.hand);
+    // A reaction counting down: any pinch, trigger or grip cancels it, and does nothing else.
+    if (talk.pending && res.taps.length) { cancelReaction(); res = { ...res, taps: [] }; }
     for (const tap of res.taps) {
       if (tap.ev === 'next') selectXR(nextIndex(sel, menu.length));
       else if (tap.ev === 'confirm') confirm();
@@ -387,6 +496,8 @@ export function makePlay(host) {
     const first = status || recent() || P.stateWords(state, host.doing());
     // Help still leads with what the duck is doing: the captions never stop.
     if (mode === 'help') return [first, ...P.cheatSheet(hands)];
+    // A reaction counting down: the words it heard stay up until it runs or is cancelled.
+    if (talk.pending) return [first, talk.pending.said || `Mode: ${P.modeById(mode).label}`, 'Pinch, trigger or grip: cancel'];
     const item = menu[sel];
     const second = mode === 'drive'
       ? (item ? `Selected: ${item.label}${item.kind === 'pose' ? ' (your pose)' : ''}` : 'Nothing selected')
@@ -433,7 +544,11 @@ export function makePlay(host) {
     get state() { return state; },
     get menu() { return menu.map(m => m.label); },
     get selected() { return menu[sel] ? menu[sel].label : null; },
-    confirmLabel: () => P.confirmLabel(mode, { planned: !!st.plan, closed: mode === 'safe' ? st.safe.closed : st.race.closed }),
+    confirmLabel: () => talk.pending ? 'Cancel' : P.confirmLabel(mode, { planned: !!st.plan, closed: mode === 'safe' ? st.safe.closed : st.race.closed }),
+    hear, cancelReaction, setLevel, listenOnce,
+    get level() { return talk.level; },
+    get reacting() { return talk.pending ? { reaction: talk.pending.pick.reaction, left: talk.pending.left } : null; },
+    setUseModel(v) { talk.useModel = !!v; },
     snapshot: () => JSON.parse(JSON.stringify({ mode, spot: st.spot, plan: st.plan && { kind: st.plan.kind, to: st.plan.to },
       safe: st.safe, laser: st.laser, race: { gates: st.race.gates, closed: st.race.closed,
         lap: st.race.game?.lap ?? 0, next: st.race.game?.next ?? null }, hand: st.hand && st.hand.q })),

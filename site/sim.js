@@ -20,6 +20,8 @@ import { xrSupport, startXR } from './xr.js';
 import { makeXRInput, stickToCommand, wrap, followYaw } from './xrinput.mjs';
 import { makePlay } from './playmodes.js';
 import { confirmLabel, MODES, modeById } from './play.mjs';
+import { ask as chatAsk } from './chat.mjs';
+import { LEVELS, LEVEL_WORDS, EXAMPLES } from './reacts.mjs';
 import { makeCaption } from './xrcaption.js';
 
 // The two robots. Skates are a DIFFERENT MODEL, not a different policy: four
@@ -325,7 +327,10 @@ const playHost = {
   moves: () => ALL_MOVES,
   request: id => { const m = ALL_MOVES.find(i => i.id === id); if (m) request(m); },
   playTrack: frames => studioApi.play(frames, 1),
-  goto: (x, y, yaw, tol = TOL) => { playTol = tol; return playRunner.play([{ kind: 'goto', x, y, yaw }]); },
+  goto: (x, y, yaw, tol = TOL) => {
+    playTol = tol;
+    return playRunner.play([{ kind: 'goto', x, y, yaw, direct: tol.yaw >= Math.PI }]);
+  },
   stopGoto: () => { if (playRunner.state === 'running') playRunner.stop(); autoCmd = null; },
   gotoState: () => ({ state: playRunner.state, note: playRunner.note }),
   setDrive: c => { playCmd = c; },
@@ -344,6 +349,32 @@ const playHost = {
     return [data.qpos[b.q], data.qpos[b.q + 1]];
   },
   onCaption: text => { const el = document.getElementById('duckSays'); if (el) el.textContent = text; },
+  onChange: () => { paintedPlay = ''; },
+  // The chat model, as the Poses chat is set up. playmodes.js only calls this
+  // when the person ticked the tiebreak box and a provider is configured.
+  askChat: (settings, system, said) => chatAsk(settings, system, [{ role: 'user', content: said }]),
+  // The browser's own speech recognition. In Chrome this can send the audio
+  // to the browser maker's servers; the page says so next to the button.
+  canListen: () => !!(window.SpeechRecognition || window.webkitSpeechRecognition),
+  listen: onPartial => new Promise((resolve, reject) => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const r = new SR();
+    r.lang = navigator.language || 'en-US';
+    r.interimResults = true;
+    r.maxAlternatives = 1;
+    let final = '';
+    r.onresult = e => {
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const t = e.results[i][0].transcript;
+        if (e.results[i].isFinal) final += t; else interim += t;
+      }
+      if (interim) onPartial?.(interim.trim());
+    };
+    r.onerror = e => reject(new Error(e.error === 'not-allowed' ? 'the microphone was not allowed' : e.error));
+    r.onend = () => resolve(final.trim());
+    r.start();
+  }),
 };
 
 function buildPlay() {
@@ -364,6 +395,27 @@ function buildPlay() {
     play.planMotion(window.__studioMotion ? window.__studioMotion() : null);
   });
   document.getElementById('playDrop').addEventListener('click', () => play.doAt(null));
+
+  // talk to the duck
+  const lvl = document.getElementById('talkLevel');
+  for (const l of LEVELS) { const o = document.createElement('option'); o.value = l; o.textContent = LEVEL_WORDS[l]; lvl.appendChild(o); }
+  lvl.value = play.level;
+  lvl.addEventListener('change', () => play.setLevel(lvl.value));
+  const text = document.getElementById('talkText');
+  const sayIt = () => { const t = text.value; text.value = ''; play.hear(t); };
+  document.getElementById('talkSay').addEventListener('click', sayIt);
+  text.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sayIt(); } });
+  const ex = document.getElementById('talkExamples');
+  for (const t of EXAMPLES) {
+    const b = document.createElement('button');
+    b.className = 'mini'; b.textContent = t;
+    b.addEventListener('click', () => play.hear(t));
+    ex.appendChild(b);
+  }
+  const listen = document.getElementById('talkListen');
+  if (playHost.canListen()) listen.addEventListener('click', () => play.listenOnce());
+  else { listen.hidden = true; document.getElementById('talkNoSpeech').hidden = false; }
+  document.getElementById('talkModel').addEventListener('change', e => play.setUseModel(e.target.checked));
 }
 
 let paintedPlay = '';
@@ -382,6 +434,7 @@ function paintPlay() {
   document.getElementById('playMotion').hidden = m !== 'plan';
   document.getElementById('realDuck').hidden = m !== 'plan';
   document.getElementById('playDrop').hidden = m !== 'ball';
+  document.getElementById('talkBox').hidden = m !== 'talk';
   cv.classList.toggle('picking', m !== 'drive' && m !== 'help');
 }
 

@@ -133,6 +133,9 @@
   #playCard [hidden]{display:none !important}
   #playCard .seq-bar{margin-top:.45rem}
   #realDuck{margin-top:.45rem}
+  #talkBox{margin-top:.45rem;display:grid;gap:.4rem}
+  .talk-row{display:grid;grid-template-columns:1fr auto;gap:.35rem}
+  #talkText{font:inherit;font-size:.8rem;padding:.3rem .4rem;border:1px solid var(--rule);border-radius:3px;background:var(--paper);color:var(--ink);min-width:0}
   #realDuck .mini[disabled]{opacity:.45;cursor:not-allowed}
   canvas.picking{cursor:crosshair}
   .howto details{border-top:1px solid var(--rule);padding:.6rem 0}
@@ -444,6 +447,21 @@
           <button id="playDrop" class="mini" hidden>drop ball in front</button>
           <button id="playClear" class="mini">clear</button>
         </div>
+        <div id="talkBox" hidden>
+          <div class="talk-row">
+            <input id="talkText" type="text" placeholder="Say something to the duck" aria-label="Say something to the duck">
+            <button id="talkSay" class="mini">say it</button>
+          </div>
+          <div class="seq-bar" id="talkExamples" aria-label="Example sentences"></div>
+          <div class="seq-bar"><button id="talkListen" class="mini">listen (microphone)</button></div>
+          <p class="ctl-note" id="talkNoSpeech" style="text-align:left" hidden>This browser has no speech recognition. Type, or use the example sentences.</p>
+          <div class="ctl" style="grid-template-columns:5.4rem 1fr">
+            <label for="talkLevel">Reacts</label>
+            <select id="talkLevel"></select>
+          </div>
+          <label class="ctl-note" style="display:flex;gap:.4rem;text-align:left"><input type="checkbox" id="talkModel"> When the phrase table is unsure, also ask the chat model set up under Poses. Off unless you tick it; nothing is sent otherwise.</label>
+          <p class="ctl-note" style="text-align:left">A clear feeling gets a head pose after a 3 second countdown; Cancel stops it. A plain sentence gets nothing. Your own saved pose named hello, happy, excited, curious or sad is used first. Listening uses the browser's speech recognition, which in Chrome can send your voice to Google.</p>
+        </div>
         <div id="realDuck" hidden>
           <button class="mini" disabled aria-describedby="realDuckWhy">send to a real duck</button>
           <p class="ctl-note" id="realDuckWhy" style="text-align:left">Not from here. This page is on https and a real duck answers plain http on your home network, which browsers block. Sending to a real duck is the official Microduck app's job.</p>
@@ -694,10 +712,21 @@
       <tr><td>Walk and turn</td><td>Pinch and move your hand forward, back or sideways</td><td>Thumbstick</td><td>Arrow keys, WASD, on-screen stick</td></tr>
       <tr><td>Next mode or item</td><td>Quick pinch, left hand</td><td>Left trigger</td><td>The Mode list</td></tr>
       <tr><td>Do it (at the spot you point at)</td><td>Quick pinch, right hand</td><td>Right trigger</td><td>Click the floor in the picture</td></tr>
-      <tr><td>Confirm (Go, Close, Kick, Start)</td><td>Hold a pinch still for about a second</td><td>Grip button</td><td>The button under the Mode list</td></tr>
+      <tr><td>Confirm (Go, Close, Kick, Start, Cancel)</td><td>Hold a pinch still for about a second</td><td>Grip button</td><td>The button under the Mode list</td></tr>
       <tr><td>Point at the floor</td><td>Right hand ray</td><td>Right controller ray</td><td>Mouse</td></tr>
     </table>
-    <p>The first item in the headset list is <b>Controls help</b>, which shows this sheet on the caption panel. Left pinch moves on through the modes (Send to a spot, Plan then Go, Pose with your hands, Safe area, Laser pointer, Ball, Race track), then your saved poses, then the moves.</p>
+    <p>The first item in the headset list is <b>Controls help</b>, which shows this sheet on the caption panel. Left pinch moves on through the modes (Send to a spot, Plan then Go, Pose with your hands, Safe area, Laser pointer, Ball, Talk to the duck, Race track), then your saved poses, then the moves.</p>
+
+    <h3>Talk to the duck</h3>
+    <p>The duck reacts to what is said. A sentence with a clear feeling in it (hello, happy, excited, curious, sad) gets a head pose; a plain sentence gets nothing. Before it reacts there is a 3 second countdown on the caption panel, and every reaction ends with one caption line saying what and why, for example: Your duck looked happy, because you said "good duck".</p>
+    <ol>
+      <li>Pick <b>Talk to the duck</b> (left pinch or left trigger until the caption says so).</li>
+      <li>Right pinch or right trigger, then say one sentence. The first time, the browser asks for the microphone; allow it. The words show on the caption panel as they are heard.</li>
+      <li>During the countdown, any pinch, trigger or grip cancels the reaction.</li>
+      <li>If the browser has no speech recognition, the caption says so, and each right pinch tries the next example sentence instead. On the page, the text box and the example buttons always work.</li>
+      <li>Listening uses the browser's own speech recognition. In Chrome that can send your voice to Google. Nothing else leaves the page unless you tick the box that lets the chat model you set up under Poses break a tie.</li>
+      <li>Known problems: speech recognition inside an immersive session has not been tried on any headset. Safari on Vision Pro may not offer it at all.</li>
+    </ol>
 
     <h3>Step by step</h3>
 
@@ -790,6 +819,7 @@
       <li><b class="built">built</b> Race track. Point out gates on your floor; drive through them in order for a lap time, with the best lap kept.</li>
       <li><b class="built">built</b> Safe area. Draw a fence on the floor; the duck will not walk out of it.</li>
       <li><b class="built">built</b> Pose with your hands. Turn your head and the duck's head turns; raise your hand and it lifts its neck. Keep the pose for later.</li>
+      <li><b class="built">built</b> The duck reacts to what you say. Say "good duck" and it looks happy, after a countdown you can cancel, with a caption saying why.</li>
       <li><b class="built">built</b> Plan, then Go. A see-through duck walks the plan first, so you see it hit the chair leg before the real one does.</li>
       <li>Mirror mode. The duck faces you and copies you: step left and it steps its left, nod and it nods.</li>
       <li>Conduct it like an orchestra. The speed of your hand sets its walking tempo; a sharp downbeat is a stop.</li>
